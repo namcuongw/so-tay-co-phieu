@@ -16,11 +16,11 @@ jobs:
           import faulthandler,sys,runpy,time,requests,threading
           faulthandler.dump_traceback_later(75,repeat=True)
           T=time.time(); g=requests.sessions.Session.request
-          def r(self,m,u,**k):
+          def r(self,method,url,**k):
               a=time.time()
-              try: x=g(self,m,u,**k); s=x.status_code; return x
+              try: x=g(self,method,url,**k); s=x.status_code; return x
               except Exception as e: s=type(e).__name__; raise
-              finally: print(f'{a-T:.0f}s {time.time()-a:.1f}s {s} {u.split("/")[2]}',flush=True)
+              finally: print(f'{a-T:.0f}s {time.time()-a:.1f}s {s} {url.split("/")[2]}',flush=True)
           requests.sessions.Session.request=r
           sys.argv=['capnhat_ngay.py','../web','/tmp/ra']; sys.path.insert(0,'.')
           runpy.run_path('capnhat_ngay.py',run_name='__main__')
