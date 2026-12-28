@@ -453,7 +453,7 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
 .dm-o input:not([type=radio]) { background: var(--color-bg); }
 .a-entry-grid, .mc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); } .mc-grid.tm { grid-template-columns: minmax(0, 14rem) auto; }
 .mc-grid:not(.tm) > :first-child, .mc-grid:not(.tm) > button { grid-column: auto; } .mc-grid .bt-btn { min-height: 44px; }
-#o-lenh .a-side { min-height: 44px; } #ts-form .bt-btn { min-height: 44px; }
+#o-lenh .a-side { min-height: 44px; } #o-lenh .a-entry-grid input:not([type=radio]) { min-height: 44px; box-sizing: border-box; } #o-lenh .a-btn-pri { min-height: 44px; } @media (min-width: 40.01rem) { #o-lenh .a-entry-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } } #ts-form .bt-btn { min-height: 44px; }
 .dm-so { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 10px 16px; margin: 4px 0; } .dm-so dt { font-size: 13px; color: var(--color-fg-muted); } .dm-so dd { margin: 0; font-weight: 600; font-size: 15px; }
 .a-prow .l4:has(> :first-child:empty) { justify-content: flex-end; }
 .td-gap { display: grid; gap: 10px; min-width: 0; } .td-gap > * { min-width: 0; } .td-o { display: grid; gap: 12px; padding: 12px 0 6px; } .td-o > * { min-width: 0; }
@@ -510,8 +510,8 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
     <section class="a-sec" id="vi-the">
       <div class="a-sec-hd"><h2>Cổ phiếu đang nắm giữ</h2></div>
       <div class="dm-nut" id="dm-nut">
-        <button type="button" class="bt-btn" data-mo="them-ts" aria-expanded="false" aria-controls="them-ts">Thêm cổ phiếu có sẵn</button>
         <button type="button" class="bt-btn" data-mo="o-lenh" aria-expanded="false" aria-controls="o-lenh">Ghi lệnh mua/bán</button>
+        <button type="button" class="bt-btn" data-mo="them-ts" aria-expanded="false" aria-controls="them-ts">Thêm cổ phiếu có sẵn</button>
         <button type="button" class="bt-btn" data-mo="bt-muc" aria-expanded="false" aria-controls="bt-muc">Cắt lỗ, chốt lời</button>
         <button type="button" class="bt-btn" data-mo="o-tien" aria-expanded="false" aria-controls="o-tien">Tiền mặt</button>
       </div>
@@ -1314,12 +1314,14 @@ function moMuc(id, cuon) {
   document.querySelectorAll('[data-mo]').forEach((b) => b.setAttribute('aria-expanded', b.dataset.mo === id ? 'true' : 'false'));
   if (id && cuon) document.getElementById('dm-nut').scrollIntoView({ block: 'start' });
 }
+/* đang nhập ở ô mở sẵn thì giữ ô đó mở sau khi ghi, để thấy lời báo và nút hoàn tác */
+document.querySelectorAll('.dm-o').forEach((x) => x.addEventListener('focusin', () => { if (mucChon === null) mucChon = x.id; }));
 document.querySelectorAll('[data-mo]').forEach((b) => b.addEventListener('click', () => moMuc(b.getAttribute('aria-expanded') === 'true' ? '' : b.dataset.mo)));
 dash.onData(() => {
   const v = dash.data('vi_the'), t = dash.data('tien'); if (v.status !== 'ok') return;
   const co = v.data.length > 0; document.getElementById('chi-so').hidden = !co && !(t.status === 'ok' && t.data[0].tien_mat > 0);
   document.querySelector('[data-mo=bt-muc]').hidden = !co; if (!co && mucChon === 'bt-muc') moMuc('');
-  if (mucChon === null && !co) { moMuc('them-ts'); mucChon = null; } else if (mucChon === null) { moMuc(''); mucChon = null; }
+  if (mucChon === null && !co) { moMuc('o-lenh'); mucChon = null; } else if (mucChon === null) { moMuc(''); mucChon = null; }
 });
 function nutTs(ma) {
   const d = el('div', 'ts-nut'), nut = (t, fn) => { const b = el('button', 'st-xoa', t); b.type = 'button'; b.setAttribute('aria-label', t + ' ' + ma); b.onclick = () => fn(b); d.append(b); return b; };
