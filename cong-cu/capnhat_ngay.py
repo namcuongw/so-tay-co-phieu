@@ -9,21 +9,21 @@ NHOM={'Họ Becamex':'BCM IJC TDC BCE UDJ','Bình Dương khác':'ACC BWE TDM',
 'Bất động sản':'VIC VHM VRE VPL NVL KDH NLG DXG PDR DIG TCH HDG CEO HDC','Khu công nghiệp':'KBC IDC SZC VGC SIP GVR PHR',
 'Xây dựng, vật liệu':'VCG CTD HHV CII HT1 PC1 LCG','Thép':'HPG HSG NKG','Dầu khí':'BSR GAS PLX PVD PVS PVT OIL','Điện':'POW REE NT2 GEX GEE','Hóa chất, phân bón':'DCM DPM DGC BFC CSV',
 'Bán lẻ, tiêu dùng':'MWG FRT PNJ DGW MSN MCH VNM SAB SBT','Thủy sản, nông nghiệp':'VHC ANV DBC HAG PAN','Công nghệ, viễn thông':'FPT CMG CTR VGI','Vận tải, hàng không':'ACV VJC HVN GMD HAH VTP','Dệt may, dược, bảo hiểm':'TNG MSH DHG BVH'}
-SAN={x['symbol']:x for x in requests.get('https://trading.vietcap.com.vn/api/price/symbols/getAll',headers={'Referer':'https://trading.vietcap.com.vn/','User-Agent':'Mozilla/5.0'},timeout=60).json() if x['type']=='STOCK'}
-goc=N.get_prices; HN={}; homnay=dt.datetime.now(N.VN).date()
-PHIEN_MANG=requests.Session(); KHOA=threading.Lock()  # hỏi Vietcap lần lượt từng mã trên một kết nối; hỏi dồn thì máy chủ của họ treo yêu cầu
-def hoi(b):
-    H={'Content-Type':'application/json','Referer':'https://trading.vietcap.com.vn/','Origin':'https://trading.vietcap.com.vn','User-Agent':'Mozilla/5.0'}
-    for k in range(4):
+PHIEN_MANG=requests.Session(); KHOA=threading.Lock()  # hỏi Vietcap lần lượt trên một kết nối; hỏi dồn thì máy chủ của họ treo yêu cầu
+VC='https://trading.vietcap.com.vn'; PHIEN_MANG.headers.update({'Referer':VC+'/','Origin':VC,'User-Agent':'Mozilla/5.0'})
+def hoi(duong,cho=15,**k):
+    for lan in range(4):
         try:
             with KHOA:
-                time.sleep(.15); r=PHIEN_MANG.post('https://trading.vietcap.com.vn/api/chart/OHLCChart/gap-chart',json=b,headers=H,timeout=(10,15))
-            r.raise_for_status(); return r
-        except requests.RequestException:
-            if k==3: raise
-            time.sleep(4*(k+1))
+                time.sleep(.15); r=PHIEN_MANG.request('POST' if 'json' in k else 'GET',VC+duong,timeout=(10,cho),**k)
+            r.raise_for_status(); r.json(); return r
+        except (requests.RequestException,ValueError):
+            if lan==3: raise
+            time.sleep(4*(lan+1))
+SAN={x['symbol']:x for x in hoi('/api/price/symbols/getAll',40).json() if x['type']=='STOCK'}
+goc=N.get_prices; HN={}; homnay=dt.datetime.now(N.VN).date()
 def raw(t):
-    r=hoi({'timeFrame':'ONE_DAY','symbols':[t],'to':int(time.time()),'countBack':550})
+    r=hoi('/api/chart/OHLCChart/gap-chart',json={'timeFrame':'ONE_DAY','symbols':[t],'to':int(time.time()),'countBack':550})
     os.makedirs('out/gia',exist_ok=True); open(f'out/gia/{t}.json','w').write(r.text)  # sổ mô phỏng dùng lại, khỏi hỏi lần nữa
     x=r.json()
     if not x or not x[0].get('t'): raise RuntimeError('không có dữ liệu')
@@ -79,7 +79,8 @@ def main():
     chung=list(Counter(tuple(o['d']) for o in out).most_common(1)[0][0])
     for o in out:
         if o['d']==chung: del o['d']
-    vn30=[y['symbol'] for y in requests.get('https://trading.vietcap.com.vn/api/price/symbols/getByGroup',params={'group':'VN30'},headers={'Referer':'https://trading.vietcap.com.vn/','User-Agent':'Mozilla/5.0'},timeout=30).json()]
+    try: vn30=[y['symbol'] for y in hoi('/api/price/symbols/getByGroup',params={'group':'VN30'}).json()]
+    except (requests.RequestException,ValueError): vn30=C_TC['vn30']; print('không tải được danh sách VN30, giữ danh sách cũ')
     co={o['ma'] for o in out}; print('VN30',len(vn30),'thiếu',[t for t in vn30 if t not in co])
     # mã lỗi thì giữ số cũ, tối đa 5 mã
     thieu=[t for _,t in ds if t not in co]
