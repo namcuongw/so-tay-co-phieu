@@ -4,11 +4,25 @@ permissions: {contents: read}
 jobs:
   do:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
-      - run: |
-          for i in 1 2 3; do
-          curl -s -o a -m 25 -w "vietcap gia %{http_code} ket noi %{time_connect} tong %{time_total} byte %{size_download}\n" -X POST https://trading.vietcap.com.vn/api/chart/OHLCChart/gap-chart -H 'Content-Type: application/json' -H 'Referer: https://trading.vietcap.com.vn/' -H 'Origin: https://trading.vietcap.com.vn' -A Mozilla/5.0 -d "{\"timeFrame\":\"ONE_DAY\",\"symbols\":[\"HPG\"],\"to\":$(date +%s),\"countBack\":550}" || true; head -c 150 a; echo
-          curl -s -o a -m 25 -w "vietcap ds %{http_code} ket noi %{time_connect} tong %{time_total} byte %{size_download}\n" -A Mozilla/5.0 -H 'Referer: https://trading.vietcap.com.vn/' https://trading.vietcap.com.vn/api/price/symbols/getAll || true; head -c 100 a; echo
-          curl -s -o a -m 25 -w "cafef %{http_code} ket noi %{time_connect} tong %{time_total} byte %{size_download}\n" -A Mozilla/5.0 "https://cafef.vn/du-lieu/Ajax/PageNew/DataHistory/GDKhoiNgoai.ashx?Symbol=HPG&PageIndex=1&PageSize=60" || true; head -c 100 a; echo
-          done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: pip install -q -r cong-cu/requirements.txt
+      - working-directory: cong-cu
+        run: |
+          cat > vet.py <<'P'
+          import faulthandler,sys,runpy,time,requests,threading
+          faulthandler.dump_traceback_later(75,repeat=True)
+          T=time.time(); g=requests.sessions.Session.request
+          def r(self,m,u,**k):
+              a=time.time()
+              try: x=g(self,m,u,**k); s=x.status_code; return x
+              except Exception as e: s=type(e).__name__; raise
+              finally: print(f'{a-T:.0f}s {time.time()-a:.1f}s {s} {u.split("/")[2]}',flush=True)
+          requests.sessions.Session.request=r
+          sys.argv=['capnhat_ngay.py','../web','/tmp/ra']; sys.path.insert(0,'.')
+          runpy.run_path('capnhat_ngay.py',run_name='__main__')
+          P
+          timeout 240 python -u -W ignore vet.py
