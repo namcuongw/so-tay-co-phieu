@@ -34,7 +34,11 @@ def get_prices(t, years=2):
 
 def foreign_flow(t, n=60):
     try:
-        r = requests.get(CF + f'GDKhoiNgoai.ashx?Symbol={t}&PageIndex=1&PageSize={n}', headers=UA, timeout=30).json()
+        for k in range(3):
+            try: r = requests.get(CF + f'GDKhoiNgoai.ashx?Symbol={t}&PageIndex=1&PageSize={n}', headers=UA, timeout=(10, 15)).json(); break
+            except (requests.RequestException, ValueError):
+                if k == 2: raise
+                time.sleep(3)
         d = pd.DataFrame(r['Data']['Data']); d['date'] = pd.to_datetime(d['Ngay'], dayfirst=True); d['net_bn'] = d['GTDGRong'] / 1e9
         return d[['date', 'net_bn', 'DangSoHuu']].sort_values('date')
     except Exception as e:

@@ -10,6 +10,9 @@ HD = {'Content-Type': 'application/json', 'Referer': 'https://trading.vietcap.co
 URL = 'https://trading.vietcap.com.vn/api/chart/OHLCChart/gap-chart'
 
 def fetch(t, tf, n):
+    luu = f'out/gia/{t}.json'
+    if tf == 'ONE_DAY' and os.path.exists(luu):
+        x = json.load(open(luu)); return bang([{k: (v[-n:] if isinstance(v, list) else v) for k, v in x[0].items()}], t, tf)
     body = {'timeFrame': tf, 'symbols': [t], 'to': int(dt.datetime.now(VN).timestamp()), 'countBack': n}
     for k in range(3):
         try:
@@ -17,7 +20,10 @@ def fetch(t, tf, n):
         except requests.RequestException as e:
             if k == 2: raise RuntimeError(f'khong lay duoc {tf} {t}: {e}')
             time.sleep(3)
-    x = r.json(); x = x[0] if isinstance(x, list) else x
+    return bang(r.json(), t, tf)
+
+def bang(x, t, tf):
+    x = x[0] if isinstance(x, list) else x
     if not x or not x.get('t'): raise RuntimeError(f'khong co du lieu {tf} {t}')
     df = pd.DataFrame({'ts': pd.to_datetime([int(v) for v in x['t']], unit='s', utc=True).tz_convert(VN), 'open': x['o'], 'high': x['h'], 'low': x['l'], 'close': x['c'], 'volume': x['v']})
     for c in ('open', 'high', 'low', 'close'): df[c] = pd.to_numeric(df[c]).round(0)
