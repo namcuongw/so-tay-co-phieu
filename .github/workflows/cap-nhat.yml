@@ -1,58 +1,14 @@
 name: Cập nhật và đưa trang lên
-on:
-  schedule:
-    - cron: '12 9 * * 1-5'   # 16:12 giờ Việt Nam, thứ Hai đến thứ Sáu
-    - cron: '12 14 * * 1-5'  # 21:12, khi số liệu khối ngoại đã đầy đủ hơn
-  workflow_dispatch:
-  push:
-    branches: [main]
-permissions:
-  contents: read
-concurrency:
-  group: trang
-  cancel-in-progress: false
+on: workflow_dispatch
+permissions: {contents: read}
 jobs:
-  so-lieu:
-    if: github.event_name != 'push'
+  do:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-        with: {ref: main}
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.13', cache: pip, cache-dependency-path: cong-cu/requirements.txt}
-      - run: pip install -q -r cong-cu/requirements.txt
-      - name: Tính số liệu (lỗi thì thử lại một lần, không đưa số sai lên)
-        working-directory: cong-cu
-        run: |
-          chay() { python -W ignore capnhat_ngay.py ../web "$RUNNER_TEMP/ra"; }
-          chay || { sleep 90; chay; }
-      - name: Lưu số liệu mới
-        run: |
-          ls "$RUNNER_TEMP"/ra/*.json >/dev/null 2>&1 || { echo "Không có phiên giao dịch"; exit 0; }
-          cp "$RUNNER_TEMP"/ra/*.json web/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/so-lieu.json web/tra-cuu.json
-          git diff --cached --quiet || { git commit -qm "Số liệu $(TZ=Asia/Ho_Chi_Minh date '+%d/%m/%Y %H:%M')"; git push; }
-  dua-len:
-    needs: so-lieu
-    if: ${{ !cancelled() && (needs.so-lieu.result == 'success' || needs.so-lieu.result == 'skipped') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.d.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-        with: {ref: main}
-      - uses: actions/upload-pages-artifact@v3
-        with: {path: web}
-      - id: d
-        uses: actions/deploy-pages@v4
+      - run: |
+          for i in 1 2 3; do
+          curl -s -o a -m 25 -w "vietcap gia %{http_code} ket noi %{time_connect} tong %{time_total} byte %{size_download}\n" -X POST https://trading.vietcap.com.vn/api/chart/OHLCChart/gap-chart -H 'Content-Type: application/json' -H 'Referer: https://trading.vietcap.com.vn/' -H 'Origin: https://trading.vietcap.com.vn' -A Mozilla/5.0 -d "{\"timeFrame\":\"ONE_DAY\",\"symbols\":[\"HPG\"],\"to\":$(date +%s),\"countBack\":550}" || true; head -c 150 a; echo
+          curl -s -o a -m 25 -w "vietcap ds %{http_code} ket noi %{time_connect} tong %{time_total} byte %{size_download}\n" -A Mozilla/5.0 -H 'Referer: https://trading.vietcap.com.vn/' https://trading.vietcap.com.vn/api/price/symbols/getAll || true; head -c 100 a; echo
+          curl -s -o a -m 25 -w "cafef %{http_code} ket noi %{time_connect} tong %{time_total} byte %{size_download}\n" -A Mozilla/5.0 "https://cafef.vn/du-lieu/Ajax/PageNew/DataHistory/GDKhoiNgoai.ashx?Symbol=HPG&PageIndex=1&PageSize=60" || true; head -c 100 a; echo
+          done
