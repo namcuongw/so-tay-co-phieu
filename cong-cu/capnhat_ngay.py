@@ -1,7 +1,7 @@
 """Cập nhật số liệu trang công khai Sổ tay cổ phiếu. Chỉ dùng giá công khai và chính số liệu đang có trên trang; không đọc sổ lệnh của ai.
 Chạy: python3 capnhat_ngay.py <thư mục có so-lieu.json, tra-cuu.json đang dùng> <thư mục ra>   (đứng trong thư mục có nccp_daily.py, nccp_core.py, tin_hieu_m.py)
 Dòng cuối in ra: XONG ... = được đưa lên | KHÔNG CÓ PHIÊN ... = không đưa | DỪNG: ... = lỗi, không đưa."""
-import re,subprocess,sys,json,time,datetime as dt,concurrent.futures as cf,os,math
+import re,subprocess,threading,shutil,sys,json,time,datetime as dt,concurrent.futures as cf,os,math
 CU,RA=[os.path.abspath(x) for x in sys.argv[1:3]]; os.makedirs(RA,exist_ok=True); sys.path.insert(0,os.getcwd())
 import nccp_daily as N, pandas as pd, requests
 NHOM={'Họ Becamex':'BCM IJC TDC BCE UDJ','Bình Dương khác':'ACC BWE TDM',
@@ -11,14 +11,20 @@ NHOM={'Họ Becamex':'BCM IJC TDC BCE UDJ','Bình Dương khác':'ACC BWE TDM',
 'Bán lẻ, tiêu dùng':'MWG FRT PNJ DGW MSN MCH VNM SAB SBT','Thủy sản, nông nghiệp':'VHC ANV DBC HAG PAN','Công nghệ, viễn thông':'FPT CMG CTR VGI','Vận tải, hàng không':'ACV VJC HVN GMD HAH VTP','Dệt may, dược, bảo hiểm':'TNG MSH DHG BVH'}
 SAN={x['symbol']:x for x in requests.get('https://trading.vietcap.com.vn/api/price/symbols/getAll',headers={'Referer':'https://trading.vietcap.com.vn/','User-Agent':'Mozilla/5.0'},timeout=60).json() if x['type']=='STOCK'}
 goc=N.get_prices; HN={}; homnay=dt.datetime.now(N.VN).date()
-def raw(t):
-    b={'timeFrame':'ONE_DAY','symbols':[t],'to':int(time.time()),'countBack':550}
+PHIEN_MANG=requests.Session(); KHOA=threading.Lock()  # hỏi Vietcap lần lượt từng mã trên một kết nối; hỏi dồn thì máy chủ của họ treo yêu cầu
+def hoi(b):
     H={'Content-Type':'application/json','Referer':'https://trading.vietcap.com.vn/','Origin':'https://trading.vietcap.com.vn','User-Agent':'Mozilla/5.0'}
-    for k in range(3):
-        try: r=requests.post('https://trading.vietcap.com.vn/api/chart/OHLCChart/gap-chart',json=b,headers=H,timeout=30); r.raise_for_status(); break
+    for k in range(4):
+        try:
+            with KHOA:
+                time.sleep(.15); r=PHIEN_MANG.post('https://trading.vietcap.com.vn/api/chart/OHLCChart/gap-chart',json=b,headers=H,timeout=(10,15))
+            r.raise_for_status(); return r
         except requests.RequestException:
-            if k==2: raise
-            time.sleep(2)
+            if k==3: raise
+            time.sleep(4*(k+1))
+def raw(t):
+    r=hoi({'timeFrame':'ONE_DAY','symbols':[t],'to':int(time.time()),'countBack':550})
+    os.makedirs('out/gia',exist_ok=True); open(f'out/gia/{t}.json','w').write(r.text)  # sổ mô phỏng dùng lại, khỏi hỏi lần nữa
     x=r.json()
     if not x or not x[0].get('t'): raise RuntimeError('không có dữ liệu')
     x=x[0]; d=pd.DataFrame({'date':pd.to_datetime([int(v) for v in x['t']],unit='s',utc=True).tz_convert(N.VN).date,'open':x['o'],'high':x['h'],'low':x['l'],'close':x['c'],'volume':x['v']})
@@ -34,7 +40,7 @@ def dung(x): print('DỪNG: '+x); sys.exit(1)
 C_SL={d['ten']:d for d in json.load(open(CU+'/so-lieu.json',encoding='utf8'))}; C_TC=json.load(open(CU+'/tra-cuu.json',encoding='utf8')); C_MA={o['ma']:o for o in C_TC['ma']}
 DM={r[0]:r for r in C_SL['bang/danh_muc']['values'][1:]}; GOC={}
 so=lambda v:float(v) if str(v).strip() not in ('','None') else None
-P={}
+P={}; shutil.rmtree('out',ignore_errors=True)
 def gp(t,years=2):
     if t not in P: P[t]=raw(t)
     return P[t]
