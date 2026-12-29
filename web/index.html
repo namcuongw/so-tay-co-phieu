@@ -647,7 +647,7 @@ body { background: var(--color-bg); }
           </form>
       </div>
       <div class="a-prows a-box dash-skeleton" data-draw="pos" data-source="vi_the vi_the_pl"></div>
-      <p class="a-note">Dữ liệu bạn nhập chỉ lưu trong trình duyệt này, không gửi đi đâu. Đổi máy hoặc xoá dữ liệu duyệt web là mất, nên hãy <button type="button" class="st-link" id="sl-mo">sao lưu</button>.</p>
+      <p class="a-note">Dữ liệu bạn nhập chỉ lưu trong trình duyệt này. Riêng mã không có sẵn trên trang thì trình duyệt phải hỏi giá mã đó ở CafeF; không gửi khối lượng hay giá vốn. Đổi máy hoặc xoá dữ liệu duyệt web là mất, nên hãy <button type="button" class="st-link" id="sl-mo">sao lưu</button>.</p>
     </section>
     <section class="a-sec" id="tin-hieu" hidden>
       <div class="a-sec-hd"><h2>Phân tích mua/bán</h2><span class="a-sec-meta" id="th-luc"></span></div>
@@ -729,7 +729,7 @@ body { background: var(--color-bg); }
       <p class="a-entry-msg" id="td-msg" role="status" aria-live="polite"></p>
       <div class="td-xep" id="td-xep" role="radiogroup" aria-label="Sắp xếp"></div>
       <ul class="td-ds" id="td-ds"></ul>
-      <p class="a-note" id="td-ghi">Bấm vào mã để xem biểu đồ và phân tích. Danh sách này chỉ lưu trong trình duyệt của bạn.</p>
+      <p class="a-note" id="td-ghi">Thêm được mọi mã trên HOSE, HNX và UPCoM. Bấm vào mã để xem biểu đồ và phân tích. Danh sách này chỉ lưu trong trình duyệt của bạn.</p>
     </section>
     <div class="td-gap">
       <details class="a-fold" id="dinh-gia"><summary><span>Định giá và luận điểm đầu tư<span class="tom">So giá hiện tại với giá trị hợp lý</span></span></summary>
@@ -915,11 +915,16 @@ body { background: var(--color-bg); }
   addEventListener('pointerdown', () => { cham = true; }, true);
   for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => setTimeout(() => { cham = false; }, 60), true);
 
-  /* ---------- Giá CafeF: trình duyệt hỏi thẳng khoảng 10 giây một lần, luôn hỏi đủ mọi mã nên không lộ mã đang giữ.
+  /* ---------- Giá CafeF: trình duyệt hỏi thẳng khoảng 10 giây một lần, luôn hỏi đủ mọi mã có sẵn nên không lộ mã đang giữ (trừ mã người xem tự thêm ngoài danh sách).
      Không phải dịch vụ công bố chính thức: hỏng hay bị chặn thì giãn nhịp, phien.json vẫn chạy làm dự phòng. ---------- */
   /* CafeF chuyển hướng điện thoại sang m.cafef.vn và ngược lại, mà chuyển hướng thì trình duyệt chặn: đoán trước, sai thì đổi địa chỉ */
   const NHIP = 10000, MAY = ['cafef.vn', 'm.cafef.vn']; let may = /iPhone|iPod|Android|Mobi/i.test(navigator.userAgent) ? 1 : 0;
-  const hoiCf = (ds, signal) => fetch('https://' + MAY[may] + '/du-lieu/Ajax/PageNew/RealtimePricesHeader.ashx?symbols=' + ds.join(';'), { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal });
+  const goiCf = async (duong, signal) => {
+    const m = may, hoi = async (i) => { const q = await fetch('https://' + MAY[i] + '/du-lieu/Ajax/PageNew/' + duong, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal }); if (!q.ok) throw new Error('CafeF ' + q.status); return q.json(); };
+    try { return await hoi(m); } catch (e) { if (signal.aborted) throw e; const j = await hoi(1 - m); may = 1 - m; return j; }
+  };
+  /* hỏi có giới hạn 8 giây, hụt thì thử lại hai lần */
+  window.cfHoi = async (duong) => { for (let i = 0; ; i++) { const huy = new AbortController(), t = setTimeout(() => huy.abort(), 8000); try { return await goiCf(duong, huy.signal); } catch (e) { if (i === 2) throw e; await new Promise((q) => setTimeout(q, 700 * (i + 1))); } finally { clearTimeout(t); } } };
   let hen = 0, hongCf = 0, dangCf = false;
   const gioVN = (ms) => new Date(ms + 7 * 3600e3), phutVN = () => { const n = gioVN(Date.now()), w = n.getUTCDay(); return w >= 1 && w <= 5 ? n.getUTCHours() * 60 + n.getUTCMinutes() : 0; };
   /* bỏ ATO, nghỉ trưa và ATC (14:30–14:45): lúc đó giá chỉ là tạm tính hoặc đứng yên */
@@ -940,8 +945,7 @@ body { background: var(--color-bg); }
     if (gioCf() && ds.length) {
       dangCf = true; const huy = new AbortController(), t = setTimeout(() => huy.abort(), 8000);
       try {
-        let q; try { q = await hoiCf(ds, huy.signal); if (!q.ok) throw 0; } catch (e) { if (huy.signal.aborted) throw e; may = 1 - may; q = await hoiCf(ds, huy.signal); }
-        const j = q.ok ? docCf(await q.json(), ds) : null; if (!j || !phienOk(j) || Object.keys(j.gia).length < ds.length / 2) throw 0;
+        const j = docCf(await goiCf('RealtimePricesHeader.ashx?symbols=' + ds.join(';'), huy.signal), ds); if (!phienOk(j) || Object.keys(j.gia).length < ds.length / 2) throw 0;
         hongCf = 0;
         if (!phien || phien.ngay !== j.ngay || (j.gio >= phien.gio && (j.gio !== phien.gio || JSON.stringify(j.gia) !== JSON.stringify(Object.fromEntries(Object.keys(j.gia).map((m) => [m, phien.gia[m]])))))) await apGia({ ...j, gia: { ...(phien && phien.ngay === j.ngay ? phien.gia : {}), ...j.gia } });
       } catch (e) { hongCf++; }
@@ -1001,7 +1005,7 @@ body { background: var(--color-bg); }
   window.btSua = async (fn) => { const d = docSo(), r = fn(d); d.cap_nhat = new Date().toISOString(); ghiSo(d); return r; };
   window.btTheoDoi = () => (rieng.docs && rieng.docs.theo_doi) || null;
   window.btCoSan = () => (rieng.docs && rieng.docs.co_san) || {};
-  window.btSo = { doc: docSo, hopLe, thay: ghiSo, xoa() { try { localStorage.removeItem(KHO); } catch (e) { /* không có gì để xoá */ } napSo(); forget(); redraw(); } };
+  window.btSo = { doc: docSo, hopLe, thay: ghiSo, xoa() { try { localStorage.removeItem(KHO); localStorage.removeItem('stcp-ma-them'); } catch (e) { /* không có gì để xoá */ } napSo(); forget(); redraw(); } };
   addEventListener('storage', (e) => { if (e.key === KHO || e.key === null) { napSo(); forget(); redraw(); } });
   window.btStart = () => {
     started = true; drawAll(); reload();
@@ -1013,6 +1017,7 @@ body { background: var(--color-bg); }
   };
 })();
 </script>
+<script src="tinh-ma.js"></script>
 <script>
 window.SAT_CAT_LO = 0.015; // cảnh báo "sát cắt lỗ" khi giá cách cắt lỗ dưới 1,5%
 
@@ -2462,7 +2467,7 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
   function ghep(j) {
     const p = window.phienMoi(); if (!p) return j;
     let n = 0;
-    j.ma.forEach((x) => { const v = p.gia[x.ma]; if (!v || p.ngay <= x.ngay) return; n++; x.moi = [v[0], v[0] / v[1] - 1]; x.san_hn = v[3]; x.tran_hn = v[2]; x.dieu_chinh = Math.abs(v[1] / x.gia - 1) > (x.san === 'UPCoM' ? 0.08 : 0.002); });
+    j.ma.forEach((x) => { const v = p.gia[x.ma]; if (!v || p.ngay <= x.ngay) { /* nguồn dự phòng không có mã tự thêm: bỏ giá cũ để không gắn nhầm giờ mới */ if (x.them) { delete x.moi; delete x.san_hn; delete x.tran_hn; delete x.dieu_chinh; } return; } n++; x.moi = [v[0], v[0] / v[1] - 1]; x.san_hn = v[3]; x.tran_hn = v[2]; x.dieu_chinh = Math.abs(v[1] / x.gia - 1) > (x.san === 'UPCoM' ? 0.08 : 0.002); });
     return n ? { ...j, cap_nhat: p.ngay + ' ' + p.gio, trong: p.gio < '14:46', lan: p.lan, nguon: p.nguon } : j;
   }
   window.tcMa = () => (kho ? kho.ma.map((x) => x.ma) : []);
@@ -2524,7 +2529,7 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     id.append(el('span', null, x.ma), el('span', 'a-pill ' + (x.nhan_dinh === 'Tích cực' ? 'a-pos' : x.nhan_dinh === 'Tiêu cực' ? 'a-neg' : 'a-neu'), 'Kỹ thuật: ' + x.nhan_dinh.toLowerCase()));
     const mau = mauGia(x.ma, gia, p); px.append(nhay(el('span', 'v ' + mau, fmt(gia)), 'tc' + x.ma, gia), el('span', 'the-p ' + mau, pct(p)), el('span', 's', g ? 'lúc ' + g.gio + ' ngày ' + dm(g.ngay) : 'đóng cửa phiên ' + dm(x.ngay)));
     { const td = el('button', 'bt-btn td-sao'); td.type = 'button'; const ghi = () => { const c = dsTd().includes(x.ma); td.textContent = c ? '★ Đang theo dõi' : '☆ Theo dõi'; td.setAttribute('aria-pressed', c ? 'true' : 'false'); }; ghi(); td.onclick = async () => { await window.tdDoi(x.ma); ghi(); }; dau.append(td); }
-    main.append(id, px); dau.prepend(main); the.append(dau, el('p', 'tc-ten', x.ten + ' · ' + x.san + (la30(x) ? ' · VN30' : '') + ' · ' + x.nhom));
+    main.append(id, px); dau.prepend(main); the.append(dau, el('p', 'tc-ten', x.ten + ' · ' + x.san + (la30(x) ? ' · VN30' : '') + ' · ' + (x.them ? 'số liệu CafeF, tính trên máy bạn' : x.nhom)));
     if (x.chu) the.append(el('p', 'tc-ten', x.chu));
     if (x.san === 'UPCoM') the.append(el('p', 'tc-ten', 'Trong phiên, % thay đổi so với giá tham chiếu. Sau giờ đóng cửa, trang so với giá đóng cửa phiên trước nên có thể khác bảng giá UPCoM.'));
     if (x.gt20 < 2) the.append(el('p', 'tc-canh a-warn', 'Thanh khoản thấp: giá trị giao dịch trung bình ' + df.format(x.gt20) + ' tỷ đ/phiên. Có thể khó bán khi cần, và các mốc giá dưới đây kém tin cậy.'));
@@ -2543,8 +2548,42 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     kq.replaceChildren(the); kq.hidden = false; ctB = ct; veTT();
     veGia(ct, { ma: x.ma, rows: rows.slice(-KH.find((q) => q[0] === kh)[1]), last, g, zone, gia, lv: [...(giu ? [{ v: giu.gia_von, c: 'var(--vn-ref)', line: true, s: 'Vốn' }] : []), { v: T, c: 'var(--color-ok)', line: true, s: 'CL1' }, { v: S, c: 'var(--color-bad)', line: true, s: 'Cắt lỗ' }] });
   }
+  /* ---------- Mã không có sẵn: tự lấy giá 1 năm và khối ngoại từ CafeF, tính bằng tinh-ma.js ngay trên máy người xem ----------
+     Kết quả cất trong trình duyệt tới khi có phiên mới, để lần mở sau khỏi tải lại. */
+  const KEY_THEM = 'stcp-ma-them', BAN = 1, dangThem = new Map(), hongThem = new Map(); let dsMa = null, luot = 0;
+  const taiDsMa = async () => { if (dsMa) return dsMa; const q = await fetch('ma-ck.json', { cache: 'no-cache' }); if (!q.ok) throw 0; return (dsMa = await q.json()); };
+  const docThem = () => { try { const j = JSON.parse(localStorage.getItem(KEY_THEM) || '{}'); return j && j.ban === BAN && j.ma && typeof j.ma === 'object' ? j.ma : {}; } catch (e) { return {}; } };
+  const xOk = (x) => !!x && Array.isArray(x.c) && x.c.length >= 60 && Array.isArray(x.d) && x.d.length === x.c.length && x.c.every((v) => v > 0) && ['gia', 'vung_mua_tu', 'vung_mua_den', 'muc_tieu_1', 'muc_tieu_2', 'cat_lo_vung_mua', 'cl0', 'diem_tin_hieu'].every((k) => Number.isFinite(x[k])) && Array.isArray(x.sig);
+  function themMa(ma) {
+    if (kho.m.has(ma)) return Promise.resolve(); if (dangThem.has(ma)) return dangThem.get(ma);
+    const p = (async () => {
+      const goc = kho.ma.filter((x) => !x.them), den = goc.reduce((a, x) => (x.ngay > a ? x.ngay : a), ''), moc = goc.find((x) => x.ngay === den && x.rs20_vs_vni != null), cu = docThem()[ma]; let x = cu && cu.den === den && xOk(cu.x) ? cu.x : null;
+      if (!x) {
+        let D; try { D = await taiDsMa(); } catch (e) { throw new Error('Chưa tải được danh sách mã. Kiểm tra mạng rồi thử lại.'); }
+        const ck = D[ma]; if (!ck) throw new Error('Không có cổ phiếu ' + ma + ' trên HOSE, HNX hay UPCoM. Kiểm tra lại mã.');
+        let H = [], nn = null;
+        try {
+          const trang = async (i) => ((await window.cfHoi('DataHistory/PriceHistory.ashx?Symbol=' + ma + '&StartDate=&EndDate=&PageIndex=' + i + '&PageSize=30')) || {}).Data || {}, dau = await trang(1), n = Math.min(9, Math.ceil((+dau.TotalCount || 0) / 30)), B = [dau.Data || []];
+          const viec = [...Array(Math.max(0, n - 1))].map((_, i) => i + 2), tho = async () => { while (viec.length) { const i = viec.shift(); B[i - 1] = (await trang(i)).Data || []; } }; await Promise.all([tho(), tho()]); H = B.flat();
+        } catch (e) { throw new Error('Chưa lấy được giá của ' + ma + ' từ CafeF. Thử lại sau ít phút.'); }
+        try { const ng = (t) => String(t).split('/').reverse().join('-'), j = await window.cfHoi('DataHistory/GDKhoiNgoai.ashx?Symbol=' + ma + '&StartDate=&EndDate=&PageIndex=1&PageSize=30'); nn = j.Data.Data.map((q) => [ng(q.Ngay), +q.GTDGRong / 1e9]).filter((q) => q[0] <= den && Number.isFinite(q[1])).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map((q) => q[1]); } catch (e) { /* thiếu khối ngoại thì bỏ mục đó khỏi điểm */ }
+        const R = window.docLichSu(H, ck[1], den); if (R.length < 60) throw new Error(ma + ' mới có ' + R.length + ' phiên giao dịch, chưa đủ 60 phiên để phân tích.');
+        if (Date.parse(den) - Date.parse(R[R.length - 1].d) > 15 * 864e5) throw new Error(ma + ' không có giao dịch từ ' + dm(R[R.length - 1].d) + ', chưa phân tích được.');
+        x = window.tinhMa(R, { ma, ten: ck[0], gon: ck[0], san: ck[1], nhom: 'Mã bạn thêm' }, nn, moc ? moc.pct_20d - moc.rs20_vs_vni : 0); if (!xOk(x)) throw new Error('Số liệu của ' + ma + ' chưa đủ để phân tích.');
+        try { const L = Object.entries({ ...docThem(), [ma]: { den, x } }).slice(-30); localStorage.setItem(KEY_THEM, JSON.stringify({ ban: BAN, ma: Object.fromEntries(L) })); } catch (e) { /* không cất được thì lần sau tải lại */ }
+      }
+      if (!kho.m.has(ma)) { x.them = true; kho.m.set(ma, x); kho = ghep({ ...kho, ma: kho.ma.concat(x) }); dungNhom(); dash.setParams({}); window.cfNgay(); }
+    })();
+    dangThem.set(ma, p); p.then(() => hongThem.delete(ma), (e) => hongThem.set(ma, [Date.now(), e.message])).finally(() => dangThem.delete(ma)); return p;
+  }
+  /* mã đang theo dõi hoặc đang giữ mà chưa có số liệu thì tự lấy, lần lượt từng mã; hỏng thì 5 phút sau mới thử lại */
+  let dangBu = false;
+  async function buMa() {
+    if (!kho || dangBu) return; const thieu = () => [...quanTam()].find((m) => /^[A-Z0-9]{3}$/.test(m) && !kho.m.has(m) && !(hongThem.has(m) && Date.now() - hongThem.get(m)[0] < 3e5));
+    if (!thieu()) return; dangBu = true; for (let m; (m = thieu());) { try { await themMa(m); } catch (e) { $('td-ds').dataset.k = ''; veTd(); } } dangBu = false;
+  }
   async function xem(vao, cuon) {
-    const t = vao.trim(); goi.hidden = true;
+    luot++; const t = vao.trim(); goi.hidden = true;
     if (!t) { chon = null; kq.hidden = true; say('Nhập mã, ví dụ BCM.', 'err'); o.focus(); return; }
     if (!kho) say('Đang tải số liệu…');
     if (!(await tai())) { chon = null; kq.hidden = true; say('Chưa tải được số liệu tra cứu. Kiểm tra mạng rồi bấm Xem phân tích lần nữa.', 'err'); return; }
@@ -2553,7 +2592,15 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     chon = null; kq.hidden = true;
     const q = bo(t), hop = q.length >= 3 ? kho.ma.filter((x) => bo(x.ten + ' ' + x.gon + ' ' + x.nhom + (la30(x) ? ' vn30' : '')).includes(q)) : [];
     if (hop.length) { say('Có ' + hop.length + ' mã khớp với “' + t + '”. Bấm một mã để xem.'); goi.replaceChildren(...hop.map(chip)); goi.hidden = false; return; }
-    if (/^[A-Z0-9]{3}$/.test(M)) { say('Trang chưa có số liệu của ' + M + '. Mới có sẵn ' + kho.ma.length + ' mã. Bạn có thể hỏi ChatGPT.', 'err'); goi.replaceChildren(nutGpt(M)); goi.hidden = false; return; }
+    if (/^[A-Z0-9]{3}$/.test(M)) {
+      say('Đang lấy giá 1 năm của ' + M + ' từ CafeF và tính phân tích…'); const l = ++luot;
+      try { await themMa(M); } catch (e) { if (l === luot) say(e.message, 'err'); return; }
+      if (l !== luot) return; chon = M; o.value = M; say('Đã lấy số liệu ' + M + ' từ CafeF, tính ngay trên máy bạn.', 'ok'); ve(); if (cuon) $('tra-cuu').scrollIntoView({ block: 'start' }); return;
+    }
+    if (q.length >= 3) {
+      const D = await taiDsMa().catch(() => null), hop2 = D ? Object.keys(D).filter((m) => !kho.m.has(m) && bo(D[m][0]).includes(q)).slice(0, 20) : [];
+      if (hop2.length) { say('Có ' + hop2.length + ' mã khớp với “' + t + '”. Bấm một mã, trang sẽ tự lấy số liệu.'); goi.replaceChildren(...hop2.map((m) => chip({ ma: m, gon: D[m][0] }))); goi.hidden = false; return; }
+    }
     say('Không tìm thấy “' + t + '”. Mã cổ phiếu gồm 3 chữ hoặc số, ví dụ BCM.', 'err');
   }
   window.tcGia = (ma) => { const x = kho && kho.m.get(ma); if (!x) return null; const g = giaMoi(x); return g || { ma, gia: x.gia, pct: x.pct_1d, gio: '15:00', ngay: x.ngay, dong: true }; };
@@ -2629,7 +2676,7 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
   }
   function veTin() {
     const t = tinHieu(); $('tin-hieu').hidden = !t; if (!t) return;
-    const giu = maGiu(), Q = quanTam(), xet = tatCa ? kho.ma : kho.ma.filter((x) => Q.has(x.ma)), khoa = [kho.cap_nhat, kho.lan, giu.join(), tatCa, [...Q].join(), t.tt, thChon, JSON.stringify(moHet)].join('|');
+    const giu = maGiu(), Q = quanTam(), xet = tatCa ? kho.ma : kho.ma.filter((x) => Q.has(x.ma)), khoa = [kho.cap_nhat, kho.lan, giu.join(), tatCa, kho.ma.length, [...Q].join(), t.tt, thChon, JSON.stringify(moHet)].join('|');
     if ($('th-o').dataset.k === khoa) return; $('th-o').dataset.k = khoa; $('th-o').classList.toggle('doi', $('th-o').dataset.loai !== thChon); $('th-o').dataset.loai = thChon;
     const nhom = Object.fromEntries(NH.map(([l]) => [l, xet.filter((x) => t.m.get(x.ma).loai === l).sort((a, b) => giu.includes(b.ma) - giu.includes(a.ma) || t.m.get(b.ma).moi - t.m.get(a.ma).moi || b.gt20 - a.gt20)]));
     const i = NH.findIndex((n) => n[0] === thChon); $('th-seg').style.setProperty('--i', i);
@@ -2667,13 +2714,14 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
   $('td-form').addEventListener('submit', async (e) => {
     e.preventDefault(); const i = $('td-ma'), m = i.value.trim().toUpperCase(); if (!m) { noiTd('Nhập mã muốn theo dõi.', 'err'); i.focus(); return; }
     if (!kho && !(await tai())) { noiTd('Chưa tải được danh sách mã. Kiểm tra mạng rồi thử lại.', 'err'); return; }
-    if (!kho.m.has(m)) { noiTd('Trang chưa có số liệu của ' + m + '. Hiện có ' + kho.ma.length + ' mã, xem ở tab Tra cứu.', 'err'); return; }
     if (dsTd().includes(m)) { noiTd(m + ' đã có trong danh sách.'); i.value = ''; return; }
+    if (!/^[A-Z0-9]{3}$/.test(m)) { noiTd('Mã cổ phiếu gồm 3 chữ hoặc số, ví dụ FPT.', 'err'); return; }
+    if (!kho.m.has(m)) { const b = $('td-form').querySelector('button'); noiTd('Đang lấy giá 1 năm của ' + m + ' từ CafeF và tính phân tích…'); b.disabled = true; try { await themMa(m); } catch (q) { noiTd(q.message, 'err'); return; } finally { b.disabled = false; } }
     if (await luuTd([m, ...dsTd()])) { noiTd('Đã thêm ' + m + '.', 'ok'); i.value = ''; }
   });
   function veTd() {
     if (!kho || $('theo-doi').hidden) return; const t = tinHieu(), l = dsTd();
-    const khoa = [...(suaTd ? [] : [kho.cap_nhat, kho.lan]), l.join(), suaTd, xepTd, t ? t.tt : ''].join('|'); if ($('td-ds').dataset.k === khoa) return; $('td-ds').dataset.k = khoa;
+    const khoa = [...(suaTd ? [] : [kho.cap_nhat, kho.lan]), kho.ma.length, l.join(), suaTd, xepTd, t ? t.tt : ''].join('|'); if ($('td-ds').dataset.k === khoa) return; $('td-ds').dataset.k = khoa;
     $('td-sua').textContent = suaTd ? 'Xong' : 'Sửa'; $('td-sua').setAttribute('aria-pressed', suaTd ? 'true' : 'false'); $('td-sua').hidden = !l.length;
     $('td-xep').hidden = suaTd || l.length < 2; [...$('td-xep').children].forEach((b) => b.setAttribute('aria-checked', b.dataset.k === xepTd ? 'true' : 'false'));
     const L = l.map((m) => { const x = kho.m.get(m); if (!x) return { ma: m }; const g = giaMoi(x); return { ma: m, x, gia: g ? g.gia : x.gia, p: g ? g.pct : x.pct_1d }; });
@@ -2681,7 +2729,7 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     $('td-ds').replaceChildren(...L.map((o, i) => {
       const li = el('li', 'td-r'), b = el('button', 'td-b'); b.type = 'button'; li.dataset.ma = o.ma;
       if (suaTd) { const xo = el('button', 'td-bo', '−'); xo.type = 'button'; xo.setAttribute('aria-label', 'Bỏ ' + o.ma + ' khỏi danh sách'); xo.onclick = () => boTd(o.ma); li.append(xo); }
-      const a = el('span', 'td-t'); a.append(el('b', null, o.ma), el('small', null, o.x ? o.x.gon : 'Chưa có số liệu')); b.append(a);
+      const a = el('span', 'td-t'); a.append(el('b', null, o.ma), el('small', null, o.x ? o.x.gon : dangThem.has(o.ma) ? 'Đang lấy số liệu…' : (hongThem.get(o.ma) || [0, 'Chưa có số liệu'])[1])); b.append(a);
       if (o.x) {
         const m = mauGia(o.ma, o.gia, o.p), sp = el('span', 'td-s'), g = el('span', 'td-g'), k = klMua(o.x); sp.append(spark([...o.x.c.slice(-19), o.gia]));
         g.append(nhay(el('span', 'a-num ' + m, fmt(o.gia)), 'td' + o.ma, o.gia), el('span', 'the-p ' + m, pct(o.p))); b.append(sp, g);
@@ -2721,6 +2769,7 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
   /* vẽ lại khi số liệu chung về, đổi cỡ màn hình, hoặc quay lại tab này */
   const nhanh = () => { if (!kho) return; const v = dash.data('vi_the'), giu = v.status === 'ok' ? v.data.map((x) => x.ma) : [], l = [...new Set(giu.concat('BCM', 'FPT', 'HPG', 'MWG', 'VCB', 'VNM'))].filter((x) => kho.m.has(x)).slice(0, 8), k = l.join(); if ($('tc-nhanh').dataset.k === k) return; $('tc-nhanh').dataset.k = k; $('tc-nhanh').replaceChildren(...l.map((x) => chip(kho.m.get(x)))); };
   dash.onData(nhanh);
+  dash.onData(() => { buMa(); });
   dash.onData(() => { if (chon && !$('bieu-do').hidden && !(ctB && ctB.contains(document.activeElement))) ve(); });
   tai();
 })();

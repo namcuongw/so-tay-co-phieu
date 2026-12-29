@@ -137,6 +137,9 @@ def main():
         if re.search(r'docs\.google|drive\.google|claude\.ai|@|so_lenh|vi_the|tien_mat',s_): dung('nghi có dữ liệu lạ trong '+f)
         if not cu*.5<len(s_)<cu*4: dung('cỡ file lạ: '+f+' '+str(len(s_)))
         open(RA+'/'+f,'w',encoding='utf8').write(s_)
+    # danh sách mọi cổ phiếu (tên ngắn, sàn) để trang kiểm tra mã người xem nhập; lỗi thì giữ file cũ
+    ck={t:[' '.join(str(x['organShortName'] or x['organName'] or t).split())[:60],{'HSX':'HOSE','HNX':'HNX','UPCOM':'UPCoM'}[x['board']]] for t,x in sorted(SAN.items()) if re.fullmatch('[A-Z0-9]{3}',t) and x.get('board') in ('HSX','HNX','UPCOM')}
+    if len(ck)>=1000: open(RA+'/ma-ck.json','w',encoding='utf8').write('{\n'+',\n'.join(json.dumps(t)+':'+json.dumps(v,ensure_ascii=False,separators=(',',':')) for t,v in ck.items())+'\n}\n')
     import hashlib
     for f in ('so-lieu.json','tra-cuu.json'): print('SHA',f,hashlib.sha256(open(RA+'/'+f,'rb').read()).hexdigest())
     print(f"XONG phiên {phien if dong else nay+' (chưa đóng cửa)'}: {len(out)} mã, giữ số cũ {thieu}, chậm phiên {len(cham)}, VN-Index {'trên' if tren else 'dưới'} MA50, {round(time.time()-t0)} giây{ghi}")
