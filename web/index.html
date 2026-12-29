@@ -475,6 +475,67 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
 .th-list { display: grid; gap: 6px; margin-top: 10px; } .th-list button { font: inherit; color: inherit; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 8px; padding: 9px 12px; min-height: 44px; text-align: left; cursor: pointer; }
 .th-l { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; font-size: 14px; } .th-m { display: inline-flex; align-items: center; gap: 10px; min-width: 116px; } .th-g { color: var(--color-fg-muted); } .th-list .th-them { text-align: center; font-size: 14px; } .th-list button:hover { border-color: var(--color-fg-muted); } .th-list button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
 .bao { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 10px 14px; border: 1px solid var(--color-warn); border-radius: 10px; background: var(--color-panel); font-size: 15px; line-height: 1.5; } .bao[hidden] { display: none; } .bao .bt-btn { min-height: 44px; flex: none; }
+/* ================= Giao diện 3: quy ước màu bảng giá, chuyển động lò xo ================= */
+:root { --lx: cubic-bezier(.32,.72,0,1); --dx: 0px; --color-bg: light-dark(#f2f3f5, #0c0d10); --color-panel: light-dark(#fff, #17191e); --color-fg: light-dark(#14161a, #f1f2f4); --color-border-line: light-dark(#e0e2e6, #2b2e36); --chon: light-dark(#1668e3, #4c93ff); --nen2: light-dark(#e6e8ec, #23262d); }
+body { background: var(--color-bg); }
+.a, .a.a-dark { --vn-red: light-dark(#d8203a, #ff5468); --vn-green: light-dark(#008a4e, #25cc82); --vn-ref: light-dark(#9a6b00, #ffc83d); --tran: light-dark(#9b2fd6, #d67bff); --san: light-dark(#007f9e, #3fd0ee); --color-border-line: light-dark(#e0e2e6, #2b2e36); max-width: 1120px; }
+.m-tran { color: var(--tran); } .m-san { color: var(--san); }
+.a-prow, .a-panel, .dm-o, .a-hero, .th-d, .a-tbl-wrap, .a-kpis { border-radius: 16px; border-color: transparent; }
+.the-p { display: inline-block; min-width: 58px; box-sizing: border-box; text-align: center; font-size: 13px; font-weight: 650; padding: 3px 7px; border-radius: 7px; background: color-mix(in srgb, currentColor 15%, transparent); font-variant-numeric: tabular-nums; }
+.a-fresh:not(.old):not(.stale)::before { animation: tho 2.2s ease-in-out infinite; } @keyframes tho { 50% { opacity: .35; } }
+/* chỉ số */
+.cs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .cs[hidden] { display: none; }
+.cs-o { background: var(--color-panel); border-radius: 14px; padding: 10px 14px; display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: baseline; }
+.cs-t { font-size: 13px; color: var(--color-fg-muted); } .cs-g { font-size: 18px; font-weight: 650; letter-spacing: -.01em; justify-self: end; border-radius: 6px; } .cs-d { font-size: 13px; font-weight: 600; grid-column: 1 / -1; justify-self: end; } .cs-n { display: flex; gap: 10px; font-size: 13px; color: var(--color-fg-muted); grid-column: 1 / -1; }
+/* thanh tab */
+.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.a-tabs { position: sticky; top: 8px; z-index: 20; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 4px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--nen2) 86%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); overflow: visible; }
+.a-tab { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 6px; margin: 0; border: 0; background: none; font-size: 15px; font-weight: 600; color: var(--color-fg-muted); transition: color .3s; } .a-tab[aria-selected=true] { color: var(--color-fg); border: 0; } .a-tab::after { display: none; } .a-tab .ic { width: 19px; height: 19px; }
+.tab-n { position: absolute; z-index: 0; left: 0; top: 4px; bottom: 4px; width: 25%; border-radius: 11px; background: var(--color-panel); box-shadow: 0 1px 4px rgb(0 0 0 / .14); transition: transform .45s var(--lx), width .45s var(--lx); }
+.a-badge { margin-left: 0; }
+/* thanh trượt Mua | Chờ | Bán */
+.truot { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; border-radius: 12px; background: var(--nen2); }
+.truot::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 10px; background: var(--color-panel); box-shadow: 0 1px 4px rgb(0 0 0 / .16); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .42s var(--lx); }
+.truot button { position: relative; font: inherit; font-size: 15px; font-weight: 600; min-height: 42px; border: 0; background: none; color: var(--color-fg-muted); cursor: pointer; transition: color .3s; font-variant-numeric: tabular-nums; } .truot [aria-checked=true] { color: var(--color-fg); } .truot [data-loai=dat][aria-checked=true] { color: var(--vn-green); } .truot [data-loai=thung][aria-checked=true] { color: var(--vn-red); } .truot [data-loai=cho][aria-checked=true] { color: var(--vn-ref); }
+.th-d { padding: 14px; border: 0; } .th-d[hidden] { display: none; } .th-d:not([hidden]) { animation: hien .4s var(--lx); } .th-hd b { font-size: 15px; }
+.th-list { margin: 0; gap: 0; } .th-list h3 { margin: 6px 0 2px; font-size: 14px; color: var(--color-fg-muted); font-weight: 600; } .th-list button.th-l { background: none; border: 0; border-top: 1px solid var(--color-border-line); border-radius: 0; padding: 12px 0; } .th-list button.th-l:first-child { border-top: 0; padding-top: 0; } .th-list h3 + button.th-l { border-top: 0; }
+.th-l { display: grid; gap: 5px; } .th-m { gap: 8px; min-width: 0; flex-wrap: wrap; font-size: 16px; } .th-m b { min-width: 42px; } .th-g { font-size: 14px; line-height: 1.5; } .th-list .th-them { border: 0; background: var(--nen2); font-weight: 600; margin-top: 6px; } #th-tt[hidden] { display: none; }
+/* phân tích mua/bán */
+.kl { margin: 0; font-size: 15px; line-height: 1.5; } .pt { display: grid; gap: 10px; } .tc-the .pt h3 { margin: 0; }
+.pt-hai { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 8px; } .pt-o { background: var(--nen2); border-radius: 14px; padding: 12px 14px; display: grid; gap: 3px; align-content: start; } .pt-o p { margin: 2px 0 0; line-height: 1.5; font-size: 15px; } .pt-n { font-size: 20px; letter-spacing: -.01em; } .pt-k { font-size: 13px; color: var(--color-fg-muted); margin: 0; }
+.pt-dk { list-style: none; margin: 0; padding: 0; } .pt-dk li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--color-border-line); font-size: 14px; } .pt-dk li:first-child { border-top: 0; } .pt-dk i { font-style: normal; font-size: 12px; font-weight: 700; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: var(--vn-red); background: color-mix(in srgb, currentColor 16%, transparent); } .pt-dk .dat i { color: var(--vn-green); } .pt-dk .c { color: var(--color-fg-muted); text-align: right; }
+.a-quote { min-height: 0; align-items: flex-start; } .a-quote-px .v { border-radius: 8px; } .td-sao[aria-pressed=true] { color: var(--vn-ref); } .tc-form input { border-radius: 12px; border-color: transparent; }
+/* theo dõi */
+.a-sec-hd { align-items: center; border-bottom: 0; padding-bottom: 0; } .td-them { display: flex; gap: 8px; } .td-them input { flex: 1; min-width: 0; box-sizing: border-box; font: inherit; font-size: 16px; min-height: 44px; padding: 0 14px; color: var(--color-fg); background: var(--color-panel); border: 1px solid transparent; border-radius: 12px; } .td-them input:focus { outline: 2px solid var(--chon); outline-offset: 0; } .td-them input:not(:placeholder-shown) { text-transform: uppercase; }
+.td-xep { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; } .td-xep[hidden] { display: none; } .td-xep button { font: inherit; font-size: 13px; font-weight: 600; min-height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: none; color: var(--color-fg-muted); white-space: nowrap; cursor: pointer; transition: background .25s, color .25s; } .td-xep [aria-checked=true] { background: var(--nen2); color: var(--color-fg); }
+.td-ds { list-style: none; margin: 0; padding: 0; background: var(--color-panel); border-radius: 16px; overflow: hidden; } .td-r { display: flex; align-items: center; border-top: 1px solid var(--color-border-line); } .td-r:first-child { border-top: 0; } .td-ds .a-empty { padding: 20px 16px; }
+.td-b { flex: 1; min-width: 0; font: inherit; color: inherit; background: none; border: 0; text-align: left; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) 84px auto; gap: 6px 12px; align-items: center; padding: 12px 16px; } .td-t { display: grid; min-width: 0; } .td-t b { font-size: 17px; } .td-t small { font-size: 13px; color: var(--color-fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-s svg { display: block; width: 84px; height: 28px; } .td-g { display: grid; justify-items: end; gap: 3px; min-width: 74px; font-size: 16px; font-weight: 650; } .td-k { grid-column: 1 / -1; font-size: 14px; line-height: 1.5; color: var(--color-fg-muted); }
+.td-bo { flex: none; width: 26px; height: 26px; min-height: 26px !important; margin: 9px 0 9px 14px; border: 0; border-radius: 50%; background: var(--vn-red); color: #fff; font-size: 18px; line-height: 1; font-weight: 700; cursor: pointer; position: relative; animation: no .35s var(--lx); } .td-bo::after { content: ""; position: absolute; inset: -9px; } .td-len { display: flex; padding-right: 10px; } .td-len button { width: 44px; min-height: 44px; border: 0; background: none; color: var(--color-fg); font: inherit; font-size: 18px; cursor: pointer; } .td-len button:disabled { opacity: .25; }
+/* nút, thẻ */
+.a .bt-btn { border-radius: 11px; border-color: transparent; background: var(--nen2); font-weight: 600; } .a .bt-btn.pri { background: var(--color-fg); color: var(--color-bg); } .a-pill { border-radius: 7px; border-color: transparent; background: color-mix(in srgb, currentColor 14%, transparent); }
+.dm-nut { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .a .dm-nut .bt-btn { background: none; color: var(--color-fg); display: grid; justify-items: center; align-content: start; gap: 6px; padding: 6px 2px; font-size: 13px; line-height: 1.3; white-space: normal; text-align: center; } .dm-nut .bt-btn[hidden] { display: none; } .vong { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--color-panel); transition: background .3s, color .3s, transform .4s var(--lx); } .dm-nut [aria-expanded=true] .vong { background: var(--chon); color: #fff; }
+.dm-o:not([hidden]) { animation: hien .4s var(--lx); } .dm-o { border: 0; } .dm-o input:not([type=radio]), .dm-o select { border-radius: 10px; }
+.a-hero-v { font-size: clamp(34px, 6vw, 46px); } .a-prow { padding: 16px; } .a-prow.bad, .a-prow.warn { box-shadow: none; } .a-prow.bad { border-color: color-mix(in srgb, var(--vn-red) 45%, transparent); } .a-fold { border-radius: 14px; border-color: transparent; }
+.bao { position: fixed; z-index: 40; left: 50%; top: max(10px, env(safe-area-inset-top)); width: min(560px, calc(100vw - 24px)); box-sizing: border-box; margin: 0; transform: translateX(-50%); border: 0; border-radius: 22px; padding: 12px 12px 12px 18px; background: light-dark(#14161a, #2c3039); color: #fff; box-shadow: 0 12px 36px rgb(0 0 0 / .32); animation: roi .6s var(--lx); } .a .bao .bt-btn { background: rgb(255 255 255 / .16); color: #fff; }
+/* chuyển động */
+.a-page:not([hidden]) { animation: vao .42s var(--lx); } @keyframes vao { from { opacity: 0; transform: translateX(var(--dx)); } } @keyframes hien { from { opacity: 0; transform: translateY(10px); } } @keyframes no { from { transform: scale(0); } } @keyframes roi { from { opacity: 0; transform: translate(-50%, -120%) scale(.9); } }
+.len { animation: len 1.1s ease-out; } .xuong { animation: xuong 1.1s ease-out; } @keyframes len { from { background: color-mix(in srgb, var(--vn-green) 45%, transparent); } } @keyframes xuong { from { background: color-mix(in srgb, var(--vn-red) 45%, transparent); } }
+.a button, .a summary { -webkit-tap-highlight-color: transparent; } .a .bt-btn, .a-btn-pri, .th-l, .td-b, .tc-chips button, .td-xep button { transition: transform .35s var(--lx), opacity .2s; } .a .bt-btn:active, .a-btn-pri:active, .tc-chips button:active, .td-xep button:active { transform: scale(.95); } .th-l:active, .td-b:active { opacity: .55; } .dm-nut .bt-btn:active .vong { transform: scale(.88); }
+@supports (interpolate-size: allow-keywords) { :root { interpolate-size: allow-keywords; } details::details-content { height: 0; overflow: clip; transition: height .4s var(--lx), content-visibility .4s allow-discrete; } details[open]::details-content { height: auto; } }
+.a button:focus-visible { outline: 2px solid var(--chon); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .a *, .a *::before, .a *::after, .a-page { animation: none !important; transition: none !important; } }
+@media (max-width: 40rem) {
+  body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); } .cs { display: flex; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; scroll-snap-type: x proximity; } .cs-o { flex: 0 0 172px; scroll-snap-align: center; }
+  .a-tabs { position: fixed; top: auto; bottom: 0; left: 0; right: 0; border-radius: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); grid-template-columns: repeat(4, minmax(0, 1fr)); background: color-mix(in srgb, var(--color-panel) 82%, transparent); border-top: 1px solid var(--color-border-line); }
+  .a-tab { flex-direction: column; gap: 2px; font-size: 12px; min-height: 52px; padding: 4px 0; } .a-tab .ic { width: 24px; height: 24px; } .a-tab[aria-selected=true] { color: var(--chon); } .tab-n { top: 6px; bottom: auto; height: 52px; background: color-mix(in srgb, var(--chon) 13%, transparent); box-shadow: none; } .a-badge { position: absolute; top: 2px; left: calc(50% + 6px); }
+  .dm-nut { grid-template-columns: repeat(4, minmax(0, 1fr)); } .td-b { grid-template-columns: minmax(0, 1fr) 64px auto; } .td-s svg { width: 64px; } .pt-o p { font-size: 15px; }
+}
+@media print { .a-page { animation: none; } }
+#tc-form { flex-wrap: nowrap; } #tc-form .a-fld { flex: 1 1 auto; max-width: 26rem; } #tc-form .bt-btn { flex: none; } .tc-the .a-quote { flex-wrap: nowrap; } .td-sao { flex: none; white-space: nowrap; min-height: 44px; }
+.td-r:has(.td-bo) .td-b { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 8px 10px 12px; } .td-r:has(.td-bo) .td-s { display: none; }
+@media (max-width: 23rem) { .tc-the .a-quote { flex-wrap: wrap; } #tc-form { flex-wrap: wrap; } .td-b { grid-template-columns: minmax(0, 1fr) auto; } .td-b .td-s { display: none; } .td-len button { width: 36px; } .td-len { padding-right: 4px; } .pt-dk li { grid-template-columns: 22px minmax(0, 1fr); } .pt-dk .c { grid-column: 2; text-align: left; } }
+.a { overflow-x: clip; } .a-page, .a-page > .a-sec { grid-template-columns: minmax(0, 1fr); } .a-page > *, .a-sec > * { min-width: 0; } .td-t b { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -487,11 +548,13 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
     <div class="bao" id="bao" role="status" aria-live="polite" hidden><span id="bao-t"></span><button type="button" class="bt-btn" id="bao-x">Đã xem</button></div>
     <div class="bt-loi" id="bt-loi" role="alert" hidden><span id="bt-loi-t"></span><button type="button" class="bt-btn" id="bt-thu-lai">Thử lại</button></div>
   </header>
+  <div class="cs" id="cs" aria-label="Chỉ số thị trường" hidden></div>
   <nav class="a-tabs" role="tablist" aria-label="Các mục">
-    <button class="a-tab" role="tab" type="button" aria-selected="true" aria-controls="bang-tin">Trang chủ<span class="a-badge" id="tb-badge" data-draw="tb-badge" data-source="cat_lo_canh_bao"></span></button>
-    <button class="a-tab" role="tab" type="button" aria-selected="false" aria-controls="bieu-do">Tra cứu</button>
-    <button class="a-tab" role="tab" type="button" aria-selected="false" aria-controls="theo-doi">Theo dõi</button>
-    <button class="a-tab" role="tab" type="button" aria-selected="false" aria-controls="giao-dich">Lịch sử<span class="t-dai">&nbsp;giao dịch</span></button>
+    <button class="a-tab" role="tab" type="button" aria-selected="true" aria-controls="bang-tin"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Trang chủ<span class="a-badge" id="tb-badge" data-draw="tb-badge" data-source="cat_lo_canh_bao"></span></button>
+    <button class="a-tab" role="tab" type="button" aria-selected="false" aria-controls="bieu-do"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5"/></svg>Tra cứu</button>
+    <button class="a-tab" role="tab" type="button" aria-selected="false" aria-controls="theo-doi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 5.1 5.5.8-4 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4-3.9 5.5-.8z"/></svg>Theo dõi</button>
+    <button class="a-tab" role="tab" type="button" aria-selected="false" aria-controls="giao-dich"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.5l3 2"/></svg><span>Lịch sử<span class="t-dai">&nbsp;giao dịch</span></span></button>
+    <i class="tab-n" id="tab-n" aria-hidden="true"></i>
   </nav>
 
   <!-- ========== DANH MỤC ĐẦU TƯ ========== -->
@@ -514,10 +577,10 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
     <section class="a-sec" id="vi-the">
       <div class="a-sec-hd"><h2>Cổ phiếu đang nắm giữ</h2></div>
       <div class="dm-nut" id="dm-nut">
-        <button type="button" class="bt-btn" data-mo="o-lenh" aria-expanded="false" aria-controls="o-lenh">Ghi lệnh mua/bán</button>
-        <button type="button" class="bt-btn" data-mo="them-ts" aria-expanded="false" aria-controls="them-ts">Thêm cổ phiếu có sẵn</button>
-        <button type="button" class="bt-btn" data-mo="bt-muc" aria-expanded="false" aria-controls="bt-muc">Cắt lỗ, chốt lời</button>
-        <button type="button" class="bt-btn" data-mo="o-tien" aria-expanded="false" aria-controls="o-tien">Tiền mặt</button>
+        <button type="button" class="bt-btn" data-mo="o-lenh" aria-expanded="false" aria-controls="o-lenh"><span class="vong"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h4L19 9l-4-4L5 15zM13 7l4 4"/></svg></span>Ghi lệnh mua/bán</button>
+        <button type="button" class="bt-btn" data-mo="them-ts" aria-expanded="false" aria-controls="them-ts"><span class="vong"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Thêm cổ phiếu có sẵn</button>
+        <button type="button" class="bt-btn" data-mo="bt-muc" aria-expanded="false" aria-controls="bt-muc"><span class="vong"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></span>Cắt lỗ, chốt lời</button>
+        <button type="button" class="bt-btn" data-mo="o-tien" aria-expanded="false" aria-controls="o-tien"><span class="vong"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v11H4zM4 11h16M15 15h2"/></svg></span>Tiền mặt</button>
       </div>
       <div class="dm-o" id="them-ts" hidden>
         <p class="a-note">Dành cho cổ phiếu bạn đã mua từ trước, không cần ngày khớp. Giá vốn là giá mua trung bình.</p>
@@ -584,11 +647,18 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
       <p class="a-note">Dữ liệu bạn nhập chỉ lưu trong trình duyệt này, không gửi đi đâu. Đổi máy hoặc xoá dữ liệu duyệt web là mất, nên hãy <button type="button" class="st-link" id="sl-mo">sao lưu</button>.</p>
     </section>
     <section class="a-sec" id="tin-hieu" hidden>
-      <div class="a-sec-hd"><h2>Tín hiệu kỹ thuật</h2><span class="a-sec-meta" id="th-luc"></span></div>
+      <div class="a-sec-hd"><h2>Phân tích mua/bán</h2><span class="a-sec-meta" id="th-luc"></span></div>
+      <div class="truot" id="th-seg" role="radiogroup" aria-label="Loại tín hiệu"></div>
       <p class="a-note" id="th-tt"></p>
-      <p class="a-note" id="th-gd"></p>
       <div class="th-o" id="th-o"></div>
       <p class="a-note" id="th-con"></p>
+      <p class="a-note" id="th-gd"></p>
+      <details class="st-them"><summary>Cách tính tín hiệu</summary><ul class="a-plans">
+        <li>Đây là kết quả tính theo công thức, không phải lời khuyên mua bán. Tín hiệu mua cần đủ 5 điều kiện: VN-Index trên MA50; điểm kỹ thuật từ +1 và không tiêu cực; giá đang trong vùng hỗ trợ; lãi : rủi ro từ 1,5; ít khi giảm quá cắt lỗ trong 2 phiên.</li>
+        <li>Lãi : rủi ro đã trừ phí mua 0,15% và phí + thuế bán 0,25%. “Không mua quá” là giá cao nhất còn đạt lãi : rủi ro 1,5 và còn trong vùng hỗ trợ.</li>
+        <li>Rủi ro T+2: mua xong phải đến chiều T+2 mới bán được. Trang đếm trong khoảng 20 lượt 2 phiên gần nhất, bao nhiêu lần giá giảm sâu hơn khoảng cách tới cắt lỗ.</li>
+        <li>Bộ lọc này chưa được kiểm tra lại trên dữ liệu cũ, chưa chứng minh là có lãi.</li>
+      </ul></details>
     </section>
   </section>
 
@@ -641,29 +711,17 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
   <!-- ========== DANH MỤC THEO DÕI ========== -->
   <section class="a-page" id="theo-doi" role="tabpanel" aria-label="Danh mục theo dõi" hidden>
     <section class="a-sec" id="danh-muc">
-      <div class="a-sec-hd"><h2>Danh mục theo dõi</h2><span class="a-sec-meta">Phân tích kỹ thuật phiên <span data-draw="dm-day">—</span></span></div>
-      <div class="a-tbl-wrap"><table class="a-tbl" id="bang-td">
-        <thead><tr><th>Mã CK</th><th class="sp">20 phiên</th><th class="r">Giá</th><th class="r">+/−%</th><th>Tín hiệu</th><th class="r">Hỗ trợ</th><th class="r">Kháng cự</th><th class="r">Cắt lỗ</th></tr></thead>
-        <tbody class="dash-skeleton" data-draw="dm"></tbody>
-      </table></div>
-      <p class="a-note">Bấm vào mã để xem biểu đồ và phân tích.</p>
+      <div class="a-sec-hd"><h2>Danh mục theo dõi</h2><button type="button" class="bt-btn" id="td-sua" aria-pressed="false">Sửa</button></div>
+      <form id="td-form" class="td-them" novalidate autocomplete="off" aria-label="Thêm mã theo dõi">
+        <input type="text" id="td-ma" list="tc-ds" maxlength="6" placeholder="Nhập mã để thêm, ví dụ FPT" aria-label="Mã CK muốn theo dõi" spellcheck="false" autocapitalize="characters">
+        <button type="submit" class="bt-btn pri">Thêm</button>
+      </form>
+      <p class="a-entry-msg" id="td-msg" role="status" aria-live="polite"></p>
+      <div class="td-xep" id="td-xep" role="radiogroup" aria-label="Sắp xếp"></div>
+      <ul class="td-ds" id="td-ds"></ul>
+      <p class="a-note" id="td-ghi">Bấm vào mã để xem biểu đồ và phân tích. Danh sách này chỉ lưu trong trình duyệt của bạn.</p>
     </section>
     <div class="td-gap">
-      <details class="a-fold" id="goi-y"><summary><span>Bộ lọc kỹ thuật<span class="tom" data-draw="gy-tom">—</span></span></summary>
-        <div class="td-o"><div class="a-tbl-wrap">
-        <table class="a-tbl gy">
-          <thead><tr><th>Mã</th><th>Kết quả lọc</th><th class="r">Giá mới nhất</th><th class="r">Vùng hỗ trợ</th><th class="r">Cắt lỗ</th><th class="r">Chốt lời 1</th><th class="r">Lãi : rủi ro</th><th class="r">Rủi ro T+2</th></tr></thead>
-          <tbody class="dash-skeleton" data-draw="gy"></tbody>
-        </table>
-      </div>
-        <details class="st-them"><summary>Cách tính bộ lọc</summary><ul class="a-plans">
-          <li>Đây là kết quả tính theo công thức, không phải lời khuyên mua bán. “Đạt bộ lọc” cần đủ 5 điều kiện: VN-Index trên MA50; điểm kỹ thuật từ +1 và không tiêu cực; giá đang trong vùng hỗ trợ; lãi : rủi ro từ 1,5; ít khi giảm quá cắt lỗ trong 2 phiên.</li>
-          <li>Lãi : rủi ro tính cho 100 cp, đã trừ phí mua 0,15% và phí + thuế bán 0,25%. Giá mua giả định là giá mới nhất, hoặc mép trên vùng hỗ trợ nếu giá đang cao hơn.</li>
-          <li>“Tối đa” là giá cao nhất còn đạt lãi : rủi ro 1,5. Mua cao hơn mức này thì phần lãi không xứng với rủi ro.</li>
-          <li>Rủi ro T+2: cổ phiếu mua xong phải đến chiều T+2 mới bán được. Cột này đếm trong khoảng 20 lượt 2 phiên gần nhất, bao nhiêu lần giá giảm sâu hơn khoảng cách tới cắt lỗ.</li>
-          <li>Vùng hỗ trợ lấy từ Nhật ký. Kiểm tra 2 năm cho thấy chỉ mua ở vùng hỗ trợ thì lỗ sau phí, nên bảng thêm các bộ lọc trên. Bộ lọc này chưa được kiểm tra lại trên dữ liệu cũ, chưa chứng minh là có lãi.</li>
-        </ul></details></div>
-      </details>
       <details class="a-fold" id="dinh-gia"><summary><span>Định giá và luận điểm đầu tư<span class="tom">So giá hiện tại với giá trị hợp lý</span></span></summary>
         <div class="td-o"><p class="a-note">Chấm tròn: giá hiện tại. Vạch dọc: giá trị hợp lý. Hai đầu dải: ngưỡng giá thấp và cao của từng mã.</p>
         <div class="a-panel a-ff dash-skeleton" data-draw="dg-dai" data-source="danh_muc dinh_gia"></div>
@@ -742,7 +800,7 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
     </details>
   </section>
 
-  <p class="a-foot">Chỉ để tham khảo, không phải khuyến nghị đầu tư. Giá không cập nhật liên tục. <span id="ck-luc"></span></p>
+  <p class="a-foot">Chỉ để tham khảo, không phải khuyến nghị đầu tư. Giá có độ trễ vài phút. <span id="ck-luc"></span></p>
 </div>
 <script src="d3.min.js"></script>
 <script>
@@ -767,7 +825,8 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
   const o1 = (v) => v == null || typeof v === 'string' || Number.isFinite(v), bangOk = (t) => Array.isArray(t) && t.length > 0 && t.every((r) => Array.isArray(r) && r.every(o1));
   const so0 = (v) => Number.isFinite(Number(v)) && Number(v) >= 0;
   const coSanOk = (c) => c == null || (typeof c === 'object' && !Array.isArray(c) && Object.entries(c).every(([m, v]) => /^[A-Z0-9]{3,6}$/.test(m) && Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === 'number' && Number.isFinite(x) && x > 0)));
-  const hopLe = (d) => !!d && coSanOk(d.co_san) && bangOk(d.vi_the) && bangOk(d.giao_dich) && so0(d.tien_mat) && so0(d.han_muc)
+  const tdOk = (l) => l == null || (Array.isArray(l) && l.length <= 200 && l.every((m) => typeof m === 'string' && /^[A-Z0-9]{3,6}$/.test(m)));
+  const hopLe = (d) => !!d && coSanOk(d.co_san) && tdOk(d.theo_doi) && bangOk(d.vi_the) && bangOk(d.giao_dich) && so0(d.tien_mat) && so0(d.han_muc)
     && d.vi_the.slice(1).every((r) => /^[A-Z0-9]{3,6}$/.test(r[0]) && so0(r[1]) && so0(r[2]))
     && d.giao_dich.slice(1).every((r) => /^\d{4}-\d\d-\d\d$/.test(r[0]) && /^[A-Z0-9]{3,6}$/.test(r[1]) && (r[2] === 'Mua' || r[2] === 'Bán') && so0(r[3]) && so0(r[4]));
   /* trả về sổ; hỏng thì báo lỗi chứ không ghi đè */
@@ -826,9 +885,10 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
     } catch (e) { for (const g in grp) { grp[g].error = { message: (e && e.name) ? '' : e.message }; if (grp[g].status !== 'ok') grp[g].status = 'error'; } }
     clearTimeout(t); busyUi(false); forget(); redraw(); banner();
   }
-  /* ---------- Giá trong phiên: phien.json nhỏ, đưa lên mỗi 5 phút trong giờ giao dịch ---------- */
+  /* ---------- Giá trong phiên: phien.json nhỏ, đưa lên khoảng 2 phút một lần trong giờ giao dịch ---------- */
   let phien = null;
-  const phienOk = (j) => !!j && /^\d{4}-\d\d-\d\d$/.test(j.ngay) && /^\d\d:\d\d$/.test(j.gio) && !!j.gia && typeof j.gia === 'object' && Object.values(j.gia).every((v) => Array.isArray(v) && v.length === 4 && v.every((x) => Number.isFinite(x) && x > 0));
+  const phienOk = (j) => !!j && /^\d{4}-\d\d-\d\d$/.test(j.ngay) && /^\d\d:\d\d$/.test(j.gio) && !!j.gia && typeof j.gia === 'object' && Object.values(j.gia).every((v) => Array.isArray(v) && v.length === 4 && v.every((x) => Number.isFinite(x) && x > 0))
+    && (j.chi_so == null || (typeof j.chi_so === 'object' && Object.values(j.chi_so).every((v) => Array.isArray(v) && v.length === 6 && v.every(Number.isFinite))));
   function ghepGia() {
     const d = grp.bang.docs && grp.bang.docs.gia_moi; if (!phien || !d) return;
     /* chỉ thay khi giá trong phiên mới hơn; % thay đổi so với giá tham chiếu của ngày */
@@ -837,14 +897,28 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
   async function taiPhien() {
     const huy = new AbortController(), t = setTimeout(() => huy.abort(), 10000);
     try {
-      const q = await fetch('phien.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-cache', signal: huy.signal }), j = q.ok ? await q.json() : null;
-      if (phienOk(j) && (!phien || j.ngay + j.gio > phien.ngay + phien.gio)) { phien = j; ghepGia(); forget(); if (window.tcPhien) window.tcPhien(); redraw(); }
+      const q = await fetch('phien.json?t=' + Math.floor(Date.now() / 3e4), { cache: 'no-cache', signal: huy.signal }), j = q.ok ? await q.json() : null;
+      if (phienOk(j) && (!phien || j.ngay + j.gio > phien.ngay + phien.gio)) { phien = j; veChiSo(); ghepGia(); forget(); if (window.tcPhien) window.tcPhien(); redraw(); }
     } catch (e) { /* không có giá trong phiên thì giữ giá đang hiện */ }
     clearTimeout(t);
   }
   window.phienMoi = () => phien;
+  /* màu theo quy ước bảng giá: tím trần, xanh tăng, vàng tham chiếu, đỏ giảm, xanh lam sàn */
+  window.mauGia = (ma, gia, p) => { const v = phien && phien.gia[ma]; if (v && gia === v[0] && v[0] !== v[1]) { if (gia >= v[2]) return 'm-tran'; if (gia <= v[3]) return 'm-san'; } return p == null || !Number.isFinite(p) ? 'a-neu' : p > 0 ? 'a-pos' : p < 0 ? 'a-neg' : 'a-ref'; };
+  function veChiSo() {
+    const o = document.getElementById('cs'), so = (x, n) => x.toLocaleString('vi-VN', { minimumFractionDigits: n, maximumFractionDigits: n }), L = Object.entries((phien && phien.chi_so) || {});
+    o.hidden = !L.length; const t = (c, x) => { const e = document.createElement('span'); e.className = c; e.textContent = x; return e; };
+    o.replaceChildren(...L.map(([ten, [g, d, p, tang, giam, gt]]) => {
+      const c = document.createElement('div'), m = d > 0 ? 'a-pos' : d < 0 ? 'a-neg' : 'a-ref', a = t('cs-g ' + m, so(g, 2)), n = t('cs-n', ''); c.className = 'cs-o'; window.nhay(a, 'cs' + ten, g);
+      n.append(t('a-pos', '↑' + tang), t('a-neg', '↓' + giam), t('', so(gt, 0) + ' tỷ'));
+      c.append(t('cs-t', ten), a, t('cs-d ' + m, (d > 0 ? '+' : d < 0 ? '−' : '') + so(Math.abs(d), 2) + ' (' + (p > 0 ? '+' : p < 0 ? '−' : '') + so(Math.abs(p * 100), 2) + '%)'), n); return c;
+    }));
+  }
+  /* giá đổi thì chớp màu nhẹ, như bảng giá */
+  const giaCu = new Map();
+  window.nhay = (e, khoa, gia) => { const c = giaCu.get(khoa); giaCu.set(khoa, gia); if (c != null && gia != null && c !== gia) e.classList.add(gia > c ? 'len' : 'xuong'); return e; };
   const trongGio = () => { const n = new Date(Date.now() + 7 * 3600e3), m = n.getUTCHours() * 60 + n.getUTCMinutes(), w = n.getUTCDay(); return w >= 1 && w <= 5 && m >= 555 && m <= 910; };
-  setInterval(() => { if (!document.hidden && trongGio()) taiPhien(); }, 6e4);
+  setInterval(() => { if (!document.hidden && trongGio()) taiPhien(); }, 3e4);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && trongGio()) taiPhien(); });
   const reload = () => { taiPhien(); return connect(); };
   function banner() {
@@ -867,6 +941,7 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
   /* Sửa sổ lệnh: đọc bản mới nhất trong trình duyệt, sửa bản sao, ghi lại trọn sổ */
   const ghiSo = (d) => { try { localStorage.setItem(KHO, JSON.stringify(d)); } catch (e) { throw { message: 'Trình duyệt này không cho trang lưu dữ liệu, nên lệnh chưa được ghi.' }; } napSo(); forget(); redraw(); };
   window.btSua = async (fn) => { const d = docSo(), r = fn(d); d.cap_nhat = new Date().toISOString(); ghiSo(d); return r; };
+  window.btTheoDoi = () => (rieng.docs && rieng.docs.theo_doi) || null;
   window.btCoSan = () => (rieng.docs && rieng.docs.co_san) || {};
   window.btSo = { doc: docSo, hopLe, thay: ghiSo, xoa() { try { localStorage.removeItem(KHO); } catch (e) { /* không có gì để xoá */ } napSo(); forget(); redraw(); } };
   addEventListener('storage', (e) => { if (e.key === KHO || e.key === null) { napSo(); forget(); redraw(); } });
@@ -1240,7 +1315,7 @@ dash.draw('take', (box) => {
 
 /* ---------- Cảnh báo cắt lỗ ---------- */
 
-/* Độ mới của giá: xanh = giá trong phiên hôm nay; xám = phiên trước (ngoài giờ); vàng = giữa phiên mà giá đã cũ hơn 25 phút. */
+/* Độ mới của giá: xanh = giá trong phiên hôm nay; xám = phiên trước (ngoài giờ); vàng = giữa phiên mà giá đã cũ hơn 15 phút. */
 dash.draw('fresh', (e) => {
   const d = dash.data('gia_moi');
   e.classList.remove('old', 'stale');
@@ -1255,9 +1330,9 @@ dash.draw('fresh', (e) => {
   const [h, m] = r.gio.split(':').map(Number);
   const t0 = h * 60 + m, lunch = t0 < 12 * 60 && mins >= 13 * 60 ? 90 : 0;
   const age = r.ngay === today ? mins - t0 - lunch : Infinity;
-  if (inSession && age > 25) e.classList.add('stale'); else if (r.ngay !== today) e.classList.add('old');
+  if (inSession && age > 15) e.classList.add('stale'); else if (r.ngay !== today) e.classList.add('old');
   e.textContent = (r.ngay === today ? 'Giá lúc ' : 'Giá phiên ') + r.gio + ' · ' + dm(r.ngay);
-  e.title = inSession && age > 25 ? 'Giá chưa được cập nhật ở lượt kiểm tra gần nhất' : 'Giờ của giá mới nhất trên trang';
+  e.title = inSession && age > 15 ? 'Giá chưa được cập nhật ở lượt kiểm tra gần nhất' : 'Giờ của giá mới nhất trên trang';
 });
 dash.draw('sat-pct', (e) => { e.textContent = pf.format(window.SAT_CAT_LO).replace('+', ''); });
 /* ---------- Thông báo: tắt bằng nút × (lưu trên máy người xem) ---------- */
@@ -1376,11 +1451,12 @@ dash.draw('pos', (box) => {
     id.append(el('span', 'ma', p.ma));
     const chot = p.chot_loi_1 && r.gia != null && r.gia >= p.chot_loi_1;
     id.append(el('span', 'a-pill ' + (r.hanh_dong ? at : chot ? 'a-pos' : sl != null && sl <= window.SAT_CAT_LO ? 'a-warn' : 'a-neu'), r.hanh_dong ? 'Chạm cắt lỗ' : chot ? 'Đạt chốt lời 1' : sl != null && sl <= window.SAT_CAT_LO ? 'Sát cắt lỗ' : 'Nắm giữ'));
-    px.append(mk(el('span', 'v a-num ' + tone(r.pct_phien), fmt(r.gia)), 'vi_the_pl', 'gia', w), mk(el('span', 'a-num a-chg ' + tone(r.pct_phien), pct(r.pct_phien)), 'vi_the_pl', 'pct_phien', w));
+    const mau = mauGia(p.ma, r.gia, r.pct_phien); px.append(nhay(mk(el('span', 'v a-num ' + mau, fmt(r.gia)), 'vi_the_pl', 'gia', w), 'giu' + p.ma, r.gia), mk(el('span', 'the-p ' + mau, pct(r.pct_phien)), 'vi_the_pl', 'pct_phien', w));
     l1.append(id, px);
     const l2 = el('dl', 'dm-so'), o4 = (k, v, cls, v2) => { const d = el('div'), dd = el('dd', cls || null, v); if (v2) dd.append(el('span', null, ' ' + v2)); d.append(el('dt', null, k), dd); l2.append(d); };
     o4('Khối lượng', fmt(p.so_cp)); o4('Giá vốn', fmt(p.gia_von)); o4('Giá trị thị trường', fmt(r.gia != null ? r.gia * p.so_cp : null)); o4('Lãi/lỗ tạm tính', fmtS(r.lai_lo_dong), tone(r.lai_lo_dong), r.lai_lo_pct == null ? '' : '(' + pct(r.lai_lo_pct) + ')');
-    c.append(l1, l2);
+    const kl = window.tcGiu && window.tcGiu(p, r.gia); c.append(l1); if (kl) { const q = el('p', 'kl'); q.append(el('b', kl.mau, kl.nhan), txt(' ' + kl.cau)); c.append(q); }
+    c.append(l2);
     // thanh rủi ro: cắt lỗ → vốn → chốt lời
     const tp2 = p.sl_ban_2 && p.chot_loi_2 ? p.chot_loi_2 : null;
     const vals = [p.cat_lo, p.gia_von, p.chot_loi_1, tp2, r.gia].filter((v) => v != null && v > 0);
@@ -1406,7 +1482,7 @@ dash.draw('pos', (box) => {
       c.append(rb, lg);
     }
     const l4 = el('div', 'l4');
-    l4.append(mk(el('span', null, r.gia == null ? 'Trang không có giá của mã này, tổng tài sản tạm tính theo giá vốn.' : !p.cat_lo ? 'Chưa đặt cắt lỗ.' : sl <= 0 ? 'Giá đặt bán: ' + fmt(r.gia) + '. Không khớp thì hạ dần theo bảng giá.' : p.chot_loi_1 && r.gia >= p.chot_loi_1 ? 'Giá đã tới chốt lời 1. Giá đặt bán: ' + fmt(r.gia) + '.' : ''), 'vi_the_pl', 'ly_do', w), mk(el('span', null, 'Giá lúc ' + (r.nguon || '—')), 'vi_the_pl', 'nguon', w));
+    l4.append(mk(el('span', null, r.gia == null ? 'Trang không có giá của mã này, tổng tài sản tạm tính theo giá vốn.' : !p.cat_lo ? 'Chưa đặt cắt lỗ.' : ''), 'vi_the_pl', 'ly_do', w), mk(el('span', null, 'Giá lúc ' + (r.nguon || '—')), 'vi_the_pl', 'nguon', w));
     c.append(l4, nutTs(p.ma));
     return c;
   }));
@@ -1922,14 +1998,19 @@ dash.draw('kt-rows', (tb) => {
 /* ---------- Tabs, legend colors, links, print ---------- */
 document.querySelectorAll('[data-sw]').forEach((s) => { s.style.background = dash.colors[Number(s.getAttribute('data-sw'))]; });
 document.querySelectorAll('[data-swb]').forEach((s) => { s.style.borderColor = dash.colors[Number(s.getAttribute('data-swb'))]; });
+function tabTruot() { const t = document.querySelector('.a-tab[aria-selected=true]'), n = document.getElementById('tab-n'); if (t && n) { n.style.width = t.offsetWidth + 'px'; n.style.transform = 'translateX(' + t.offsetLeft + 'px)'; } }
 function openTab(id, link) {
   const tabs = document.querySelectorAll('.a-tab');
   if (![...tabs].some((t) => t.getAttribute('aria-controls') === id)) return false;
   tabs.forEach((t) => { const on = t.getAttribute('aria-controls') === id; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
+  const vt = [...tabs].findIndex((t) => t.getAttribute('aria-controls') === id); document.documentElement.style.setProperty('--dx', (vt >= openTab.vt ? 28 : -28) + 'px'); const doi = vt !== openTab.vt; openTab.vt = vt;
   document.querySelectorAll('.a-page').forEach((p) => { p.hidden = p.id !== id; });
+  tabTruot(); if (doi && link) scrollTo(0, 0);
   if (link) dash.setLink(id);
   return true;
 }
+openTab.vt = 0; new ResizeObserver(tabTruot).observe(document.querySelector('.a-tabs'));
+{ const v = document.querySelector('[data-draw=k-tai-san]'); let cu = ''; new MutationObserver(() => { const t = v.textContent; if (cu && t !== cu && !matchMedia('(prefers-reduced-motion: reduce)').matches) v.animate([{ opacity: .2, transform: 'translateY(.3em)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' }); cu = t === '—' ? cu : t; }).observe(v, { childList: true, characterData: true, subtree: true }); }
 document.querySelectorAll('.a-tab').forEach((t) => t.addEventListener('click', () => openTab(t.getAttribute('aria-controls'), true)));
 document.querySelectorAll('#a-gd-all').forEach((b) => b.addEventListener('click', () => dash.setParams({ gd_tu: null, gd_den: null })));
 document.querySelectorAll('.a-sub-nav a').forEach((a) => a.addEventListener('click', () => dash.setLink(a.getAttribute('href').slice(1))));
@@ -2370,11 +2451,13 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     const the = el('div', 'a-panel tc-the');
     const dau = el('div', 'a-quote'), main = el('div', 'a-quote-main'), id = el('div', 'a-quote-ma'), px = el('div', 'a-quote-px');
     id.append(el('span', null, x.ma), el('span', 'a-pill ' + (x.nhan_dinh === 'Tích cực' ? 'a-pos' : x.nhan_dinh === 'Tiêu cực' ? 'a-neg' : 'a-neu'), 'Kỹ thuật: ' + x.nhan_dinh.toLowerCase()));
-    px.append(el('span', 'v ' + tone(p), fmt(gia)), el('span', 'a-num a-chg ' + tone(p), pct(p)), el('span', 's', g ? 'lúc ' + g.gio + ' ngày ' + dm(g.ngay) : 'đóng cửa phiên ' + dm(x.ngay)));
-    main.append(id, px); dau.append(main); the.append(dau, el('p', 'tc-ten', x.ten + ' · ' + x.san + (la30(x) ? ' · VN30' : '') + ' · ' + x.nhom));
+    const mau = mauGia(x.ma, gia, p); px.append(nhay(el('span', 'v ' + mau, fmt(gia)), 'tc' + x.ma, gia), el('span', 'the-p ' + mau, pct(p)), el('span', 's', g ? 'lúc ' + g.gio + ' ngày ' + dm(g.ngay) : 'đóng cửa phiên ' + dm(x.ngay)));
+    { const td = el('button', 'bt-btn td-sao'); td.type = 'button'; const ghi = () => { const c = dsTd().includes(x.ma); td.textContent = c ? '★ Đang theo dõi' : '☆ Theo dõi'; td.setAttribute('aria-pressed', c ? 'true' : 'false'); }; ghi(); td.onclick = async () => { await window.tdDoi(x.ma); ghi(); }; dau.append(td); }
+    main.append(id, px); dau.prepend(main); the.append(dau, el('p', 'tc-ten', x.ten + ' · ' + x.san + (la30(x) ? ' · VN30' : '') + ' · ' + x.nhom));
     if (x.chu) the.append(el('p', 'tc-ten', x.chu));
     if (x.san === 'UPCoM') the.append(el('p', 'tc-ten', 'Trong phiên, % thay đổi so với giá tham chiếu. Sau giờ đóng cửa, trang so với giá đóng cửa phiên trước nên có thể khác bảng giá UPCoM.'));
     if (x.gt20 < 2) the.append(el('p', 'tc-canh a-warn', 'Thanh khoản thấp: giá trị giao dịch trung bình ' + df.format(x.gt20) + ' tỷ đ/phiên. Có thể khó bán khi cần, và các mốc giá dưới đây kém tin cậy.'));
+    the.append(thePhanTich(x, gia, giu));
     const khu = el('div', 'a-seg'); khu.setAttribute('role', 'radiogroup'); khu.setAttribute('aria-label', 'Khung thời gian'); seg(khu, KH.map((k) => [k[0], k[0]]), kh, (v) => { kh = v; ve(); const f = kq.querySelector('[aria-checked=true]'); if (f) f.focus(); });
     const ct = el('div', 'a-chart'), wrap = el('div'); wrap.append(khu, ct, el('p', 'a-cap', 'Đường: giá đóng cửa. Chấm rỗng: giá trong phiên. Dải xanh: vùng hỗ trợ. Vạch đứt: chốt lời 1 (CL1) và cắt lỗ tham khảo.')); the.append(wrap);
     const hai = el('div', 'tc-hai'), a = el('div'), b = el('div');
@@ -2382,12 +2465,9 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     const ol = el('ol', 'a-ladder'), lv = [['Đỉnh 52 tuần', Math.max(x.cao, gia), 'var(--cds-chart-muted)'], ['Chốt lời 2', x.muc_tieu_2, 'var(--color-ok)', 'a-pos'], ['Chốt lời 1', T, 'var(--color-ok)', 'a-pos'], ['Hỗ trợ (cận trên)', zone[1], dash.colors[1]], ['Hỗ trợ (cận dưới)', zone[0], dash.colors[1]], ['Cắt lỗ tham khảo', S, 'var(--color-bad)', 'a-neg'], ['Đáy 52 tuần', Math.min(x.thap, gia), 'var(--cds-chart-muted)'], ['Giá hiện tại', gia, dash.colors[0], '', 1]];
     ol.append(...lv.sort((m, n) => n[1] - m[1]).map(([k, v, c, cls, now]) => { const li = el('li', now ? 'now' : null), sw = el('span', 'sw'); sw.style.background = c; li.append(sw, el('span', 'k', k), el('span', 'v a-num ' + (cls || ''), fmt(v)), el('span', 'd a-num', now ? 'hiện tại' : pct(v / gia - 1))); return li; }));
     b.append(el('h3', null, 'Các mốc giá'), ol); hai.append(a, b); the.append(hai);
-    const loc = el('div'), tg = dash.data('giay_m_tong'); loc.append(el('h3', null, 'Bộ lọc kỹ thuật'));
-    const k = tg.status === 'ok' ? window.locKT(rows, g ? [g] : [], [], tg.data)[0] : null;
-    if (k) { const d = el('p', 'tc-canh'); d.append(el('span', 'a-pill ' + (k.bac === 0 ? 'a-pos' : k.bac === 1 ? 'a-warn' : 'a-neu'), k.ket_luan)); if (k.ly_do.length) d.append(txt(' Vì ' + k.ly_do.join('; ') + '.')); loc.append(d); } else loc.append(el('p', 'tc-canh', 'Chưa tải được số liệu để chấm bộ lọc.'));
     const dgD = dash.data('danh_muc'), dg = dgD.status === 'ok' ? dgD.data.find((r) => r.ma === x.ma) : null;
     const dgp = el('div'); dgp.append(el('h3', null, 'Định giá'), el('p', 'tc-canh', dg && dg.gia_tri_hop_ly ? 'Giá trị hợp lý đã tính: ' + fmt(dg.gia_tri_hop_ly) + ' đ (' + pct(dg.gia_tri_hop_ly / gia - 1) + ' so với giá hiện tại). Xem thêm ở tab Theo dõi.' : 'Chưa có định giá. Phần trên chỉ là phân tích kỹ thuật, chưa xét kết quả kinh doanh.'));
-    the.append(loc, dgp, el('p', 'a-note', 'Các mức giá tính từ phiên ' + dm(x.ngay) + ' bằng công thức cố định. Chỉ để tham khảo, không phải khuyến nghị đầu tư.'));
+    the.append(dgp, el('p', 'a-note', 'Các mức giá tính từ phiên ' + dm(x.ngay) + ' bằng công thức cố định. Chỉ để tham khảo, không phải khuyến nghị đầu tư.'));
     const nut = el('div', 'tc-chips'); nut.append(nutGpt(x.ma)); the.append(nut);
     kq.replaceChildren(the); kq.hidden = false; ctB = ct;
     veGia(ct, { ma: x.ma, rows: rows.slice(-KH.find((q) => q[0] === kh)[1]), last, g, zone, gia, lv: [...(giu ? [{ v: giu.gia_von, c: 'var(--vn-ref)', line: true, s: 'Vốn' }] : []), { v: T, c: 'var(--color-ok)', line: true, s: 'CL1' }, { v: S, c: 'var(--color-bad)', line: true, s: 'Cắt lỗ' }] });
@@ -2416,47 +2496,135 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
       /* trong phiên: thủng mức mới, hoặc đã thủng ở phiên trước mà giá chưa hồi lại */
       const k = window.locKT(dong(x), g ? [g] : [], [], tg.data)[0], thungCu = x.cl0 != null && x.gia <= x.cl0, thung = g ? g.gia <= x.cat_lo_vung_mua || (thungCu && g.gia <= x.cl0) : thungCu;
       const buoc = x.san === 'UPCoM' ? 100 : 10, chan = (v) => Math.floor(v / buoc + 1e-9) * buoc, den = Math.min(x.vung_mua_den, k.gia_toi_da || 0);
-      const gd = { gia: k.gia, mua: chan(Math.min(k.gia, den)), tran: chan(den), cat_lo: x.cat_lo_vung_mua, chot: x.muc_tieu_1, san: g ? x.san_hn : null };
-      if (g && x.dieu_chinh) return { loai: 'chua', ten: 'Điều chỉnh giá', mau: 'a-neu' };
-      return k.bac === 0 ? { loai: 'dat', ten: 'Đạt bộ lọc', mau: 'a-pos', gd } : thung ? { loai: 'thung', ten: 'Thủng cắt lỗ', mau: 'a-neg', gd } : k.bac === 1 ? { loai: 'cho', ten: 'Chờ giá về', mau: 'a-warn', gd } : { loai: 'chua', ten: 'Chưa đạt', mau: 'a-neu' };
+      const gd = { k, gia: k.gia, mua: chan(Math.min(k.gia, den)), tran: chan(den), cat_lo: x.cat_lo_vung_mua, chot: x.muc_tieu_1, san: g ? x.san_hn : null };
+      if (g && x.dieu_chinh) return { loai: 'chua', ten: 'Điều chỉnh giá', mau: 'a-neu', dc: true };
+      return k.bac === 0 ? { loai: 'dat', ten: 'Đạt bộ lọc', mau: 'a-pos', gd } : thung ? { loai: 'thung', ten: 'Thủng cắt lỗ', mau: 'a-neg', gd } : k.bac === 1 ? { loai: 'cho', ten: 'Chờ giá về', mau: 'a-warn', gd } : { loai: 'chua', ten: 'Chưa đạt', mau: 'a-neu', gd };
     };
-    kho.ma.forEach((x) => { const g = giaMoi(x), v = xet(x, g); v.moi = !!g && !!v.gd && xet(x, null).loai !== v.loai; m.set(x.ma, v); });
+    kho.ma.forEach((x) => { const g = giaMoi(x), v = xet(x, g); v.moi = !!g && v.loai !== 'chua' && xet(x, null).loai !== v.loai; m.set(x.ma, v); });
     return nho = { kho, tg: tg.data, m, tt };
   }
   window.tcTin = (ma) => { const t = tinHieu(); return t && t.m.get(ma); };
-  let moHet = {};
+  /* ---------- Kết luận mua/bán bằng lời, dùng chung cho mọi tab ---------- */
+  function dieuKien(x) {
+    const t = tinHieu(), v = t && t.m.get(x.ma); if (!v || !v.gd) return null;
+    const k = v.gd.k, s1 = (n) => so1(n), trong = k.vung && k.gia >= k.vung[0] && k.gia <= k.vung[1];
+    return [['VN-Index trên MA50', t.tt.startsWith('Có'), t.tt.startsWith('Có') ? 'thuận lợi' : 'đang dưới'],
+      ['Kỹ thuật từ +1 điểm', x.diem_tin_hieu >= 1 && x.nhan_dinh !== 'Tiêu cực', (x.diem_tin_hieu > 0 ? '+' : x.diem_tin_hieu < 0 ? '−' : '') + Math.abs(x.diem_tin_hieu) + ' điểm'],
+      ['Giá trong vùng hỗ trợ', !!trong, trong ? 'đang trong vùng' : k.vung && k.gia > k.vung[1] ? 'cao hơn ' + s1((k.gia / k.vung[1] - 1) * 100) + '%' : 'đã thấp hơn'],
+      ['Lãi : rủi ro từ 1,5', k.rr >= GY.RR, k.rr == null || k.lai <= 0 ? 'không đủ bù phí' : 'đang ' + s1(k.rr)],
+      ['Ít rủi ro T+2', k.t2_n >= 10 && k.t2_k / k.t2_n <= GY.T2, k.t2_k + '/' + k.t2_n + ' lần giảm sâu']];
+  }
+  const keHoach = (gd, cho) => (cho ? 'Chờ mua ' : 'Đặt mua ') + fmt(gd.mua) + (!cho && gd.tran > gd.mua ? ', không mua quá ' + fmt(gd.tran) : '') + '. Cắt lỗ ' + fmt(gd.cat_lo) + ', chốt lời ' + fmt(gd.chot) + '.' + (cho && gd.san && gd.mua < gd.san ? ' Hôm nay chưa đặt được vì dưới giá sàn ' + fmt(gd.san) + '.' : '');
+  function klMua(x) {
+    const t = tinHieu(), v = t && t.m.get(x.ma); if (!v) return null;
+    if (v.dc) return { nhan: 'Tạm không đánh giá.', mau: 'a-warn', cau: 'Hôm nay giá tham chiếu được điều chỉnh, các mức giá cũ không còn đúng. Trang tính lại sau giờ đóng cửa.' };
+    if (v.loai === 'dat') return { nhan: 'Có thể mua.', mau: 'a-pos', cau: keHoach(v.gd) };
+    if (v.loai === 'cho') return { nhan: 'Chờ giá về.', mau: 'a-warn', cau: keHoach(v.gd, true) };
+    if (v.loai === 'thung') return { nhan: 'Không mua.', mau: 'a-neg', cau: 'Giá đã thủng mức cắt lỗ tham khảo, chưa có dấu hiệu hồi lại.' };
+    const thieu = (dieuKien(x) || []).filter((d) => !d[1]).length;
+    return { nhan: 'Chưa nên mua.', mau: 'a-neu', cau: 'Còn thiếu ' + thieu + ' trong 5 điều kiện.' + (v.gd.mua > v.gd.cat_lo ? ' Khi đủ điều kiện: mua quanh ' + fmt(v.gd.mua) + ', cắt lỗ ' + fmt(v.gd.cat_lo) + ', chốt lời ' + fmt(v.gd.chot) + '.' : '') };
+  }
+  function klGiu(x, gia, p) {
+    const t = tinHieu(), v = t && t.m.get(x.ma); if (!v || gia == null) return null;
+    const rieng = !!(p && p.cat_lo), S = rieng ? p.cat_lo : x.cat_lo_vung_mua, T = (p && p.chot_loi_1) || x.muc_tieu_1, san = x.moi && gia <= x.san_hn ? ' Đang ở giá sàn nên có thể khó khớp.' : '';
+    if (v.dc && !rieng) return { nhan: 'Tạm không đánh giá.', mau: 'a-warn', cau: 'Hôm nay giá tham chiếu được điều chỉnh.' };
+    if (gia <= S || (!rieng && v.loai === 'thung')) return { nhan: 'Bán.', mau: 'a-neg', cau: 'Giá đã thủng cắt lỗ' + (gia <= S ? ' ' + fmt(S) : ' tham khảo') + '. Giá đặt bán ' + fmt(gia) + '.' + san };
+    if (gia >= T) return { nhan: 'Chốt lời.', mau: 'a-pos', cau: 'Giá đã tới ' + fmt(T) + '. Có thể bán một phần, giá đặt bán ' + fmt(gia) + '.' };
+    if (gia <= S * 1.03) return { nhan: 'Theo dõi sát.', mau: 'a-warn', cau: 'Còn cách cắt lỗ ' + so1((1 - S / gia) * 100) + '%. Bán nếu giá xuống ' + fmt(S) + '.' + (v.loai === 'thung' ? ' Kỹ thuật đã thủng mức cắt lỗ tham khảo.' : '') };
+    return { nhan: 'Giữ.', mau: 'a-pos', cau: 'Bán nếu giá xuống ' + fmt(S) + ', chốt lời khi lên ' + fmt(T) + '.' + (v.loai === 'thung' ? ' Lưu ý: kỹ thuật đã thủng mức cắt lỗ tham khảo.' : '') };
+  }
+  window.tcGiu = (p, gia) => { const x = kho && kho.m.get(p.ma); return x ? klGiu(x, gia, p) : null; };
+  function thePhanTich(x, gia, giu) {
+    const o = el('section', 'pt'), dk = dieuKien(x), m = klMua(x), g = klGiu(x, gia, giu), hai = el('div', 'pt-hai');
+    if (!m) return el('p', 'tc-canh', 'Chưa tải được số liệu để phân tích mua/bán.');
+    const o1 = (t, k) => { const d = el('div', 'pt-o'); d.append(el('span', 'pt-k', t), el('b', 'pt-n ' + k.mau, k.nhan.replace('.', '')), el('p', null, k.cau)); return d; };
+    hai.append(...(giu ? [o1('Bạn đang giữ', g), o1('Nếu muốn mua thêm', m)] : [o1('Nếu chưa có', m), o1('Nếu đang giữ', g)])); o.append(el('h3', null, 'Phân tích mua/bán'), hai);
+    if (dk) { const u = el('ul', 'pt-dk'); u.append(...dk.map(([t, ok, c]) => { const l = el('li', ok ? 'dat' : null); l.append(el('i', null, ok ? '✓' : '✕'), el('span', null, t), el('span', 'c', c)); l.firstChild.setAttribute('aria-label', ok ? 'Đạt' : 'Chưa đạt'); return l; })); o.append(el('p', 'pt-k', 'Điều kiện mua: đạt ' + dk.filter((d) => d[1]).length + '/5'), u); }
+    return o;
+  }
+  /* ---------- Trang chủ: Mua | Chờ | Bán ---------- */
+  let moHet = {}, thChon = 'dat';
+  const NH = [['dat', 'Mua', 'Đủ điều kiện mua', 'a-pos'], ['cho', 'Chờ', 'Chờ giá về vùng hỗ trợ', 'a-warn'], ['thung', 'Bán', 'Thủng cắt lỗ tham khảo', 'a-neg']];
+  NH.forEach(([loai, ten], i) => { const b = el('button', null, ten); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.loai = loai; b.onclick = () => { thChon = loai; veTin(); }; b.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const n = $('th-seg').children[(i + d + 3) % 3]; n.click(); n.focus(); } }; $('th-seg').append(b); });
+  function dongTin(x, t, giu, cau, moi) {
+    const v = t.m.get(x.ma), g = giaMoi(x), gia = g ? g.gia : x.gia, p = g ? g.pct : x.pct_1d, m = mauGia(x.ma, gia, p), b = el('button', 'th-l' + (giu.includes(x.ma) ? ' th-giu' : '')), a = el('span', 'th-m');
+    b.type = 'button'; b.title = x.gon; b.onclick = () => window.tcMo(x.ma);
+    a.append(el('b', null, x.ma), nhay(el('span', 'a-num ' + m, fmt(gia)), 'th' + x.ma, gia), el('span', 'the-p ' + m, pct(p)), ...(giu.includes(x.ma) ? [el('span', 'a-pill a-neu', 'đang giữ')] : []), ...(v.moi && moi ? [el('span', 'a-pill ' + v.mau, 'mới')] : []));
+    b.append(a, el('span', 'th-g', cau)); return b;
+  }
+  function veTin() {
+    const t = tinHieu(); $('tin-hieu').hidden = !t; if (!t) return;
+    const v = dash.data('vi_the'), giu = v.status === 'ok' ? v.data.map((x) => x.ma) : [], khoa = [kho.cap_nhat, giu.join(), t.tt, thChon, JSON.stringify(moHet)].join('|');
+    if ($('th-o').dataset.k === khoa) return; $('th-o').dataset.k = khoa;
+    const nhom = Object.fromEntries(NH.map(([l]) => [l, kho.ma.filter((x) => t.m.get(x.ma).loai === l).sort((a, b) => giu.includes(b.ma) - giu.includes(a.ma) || t.m.get(b.ma).moi - t.m.get(a.ma).moi || b.gt20 - a.gt20)]));
+    const i = NH.findIndex((n) => n[0] === thChon); $('th-seg').style.setProperty('--i', i);
+    [...$('th-seg').children].forEach((b, j) => { b.textContent = NH[j][1] + ' ' + nhom[NH[j][0]].length; b.setAttribute('aria-checked', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; });
+    $('th-luc').textContent = 'giá lúc ' + kho.cap_nhat.slice(11) + ' ngày ' + dm(kho.cap_nhat.slice(0, 10));
+    $('th-gd').textContent = kho.trong ? 'Tạm tính trong phiên, tín hiệu có thể đổi trước giờ đóng cửa. Giá trễ vài phút, nên hãy so với bảng giá công ty chứng khoán trước khi đặt lệnh.' : 'Tính theo giá đóng cửa. Giá đặt lệnh dùng tham khảo cho phiên tới; kiểm tra giá trần, sàn trước khi đặt.';
+    $('th-tt').textContent = t.tt.startsWith('Có') ? 'VN-Index trên MA50, thuận lợi cho chiều mua.' : t.tt ? 'VN-Index đang dưới MA50 (giá trung bình 50 phiên), nên trang chưa cho tín hiệu mua mã nào. Khi thị trường yếu, mua dễ bị cắt lỗ.' : 'Chưa có số VN-Index so với MA50 nên chưa mã nào được tính là đạt.';
+    $('th-tt').hidden = thChon === 'thung';
+    $('th-o').replaceChildren(...NH.map(([loai, , ten, mau]) => {
+      const ds = nhom[loai], d = el('div', 'th-d'), hd = el('div', 'th-hd'), c = el('div', 'th-list'); d.hidden = loai !== thChon;
+      hd.append(el('b', null, ten + ': ' + ds.length + ' mã')); d.append(hd);
+      const hien = moHet[loai] ? ds : ds.slice(0, 6);
+      c.append(...hien.map((x) => { const q = t.m.get(x.ma).gd, san = q.san && q.gia <= q.san; return dongTin(x, t, giu, loai === 'thung' ? 'Nếu đang giữ, đặt bán ' + fmt(q.gia) + (san ? '. Đang ở giá sàn, có thể khó khớp.' : q.san ? '. Giá sàn ' + fmt(q.san) + '.' : '.') : keHoach(q, loai === 'cho'), true); }));
+      if (ds.length > hien.length) { const b = el('button', 'th-them', 'Xem thêm ' + (ds.length - hien.length) + ' mã'); b.type = 'button'; b.onclick = () => { moHet = { ...moHet, [loai]: 1 }; veTin(); }; c.append(b); }
+      if (loai === 'dat' && !ds.length) {
+        const gan = kho.ma.map((x) => [x, dieuKien(x)]).filter(([x, k]) => k && t.m.get(x.ma).loai === 'chua' && k[1][1] && x.gt20 >= 5 && t.m.get(x.ma).gd.mua > x.cat_lo_vung_mua).map(([x, k]) => [x, k.filter((q) => !q[1])]).sort((a, b) => a[1].length - b[1].length || b[0].diem_tin_hieu - a[0].diem_tin_hieu || b[0].gt20 - a[0].gt20).slice(0, 5);
+        if (gan.length) { c.append(el('h3', null, 'Gần đủ điều kiện nhất'), ...gan.map(([x, th]) => { const q = t.m.get(x.ma).gd; return dongTin(x, t, giu, 'Chưa đủ điều kiện' + (th.some((k) => !/^VN/.test(k[0])) ? ', còn vướng: ' + th.filter((k) => !/^VN/.test(k[0])).map((k) => k[0].toLowerCase() + ' (' + k[2] + ')').join('; ') : ' do thị trường chung') + '. Khi đủ: mua quanh ' + fmt(q.mua) + ', cắt lỗ ' + fmt(q.cat_lo) + ', chốt lời ' + fmt(q.chot) + '.'); })); }
+      }
+      if (c.childNodes.length) d.append(c); return d;
+    }));
+    $('th-con').textContent = [...t.m.values()].filter((x) => x.loai === 'chua').length + ' mã còn lại chưa có tín hiệu. Tìm mã ở tab Tra cứu để xem phân tích riêng.';
+  }
+  /* ---------- Danh mục theo dõi: mỗi người xem tự thêm, bớt, xếp thứ tự ---------- */
+  let suaTd = false, xepTd = 'toi', nhoXoa = null;
+  const macDinh = () => { const d = dash.data('danh_muc'); return d.status === 'ok' ? d.data.map((x) => x.ma) : []; }, dsTd = () => window.btTheoDoi() || macDinh();
+  const noiTd = (t, c, nut) => { const o = $('td-msg'); o.className = 'a-entry-msg' + (c ? ' ' + c : ''); o.replaceChildren(txt(t)); if (nut) { const b = el('button', 'st-link', 'Hoàn tác'); b.type = 'button'; b.onclick = nut; o.append(txt(' '), b); } };
+  const luuTd = async (l) => { try { await window.btSua((d) => { d.theo_doi = l; }); $('td-ds').dataset.k = ''; veTd(); return true; } catch (e) { noiTd((e && e.message) || 'Chưa lưu được.', 'err'); return false; } };
+  window.tdDoi = async (ma) => { const l = dsTd(); return l.includes(ma) ? luuTd(l.filter((m) => m !== ma)) : luuTd([ma, ...l]); };
+  async function boTd(ma) { const cu = dsTd(); if (await luuTd(cu.filter((m) => m !== ma))) noiTd('Đã bỏ ' + ma + ' khỏi danh sách.', '', async () => { if (await luuTd(cu)) noiTd('Đã thêm lại ' + ma + '.', 'ok'); }); }
+  [['toi', 'Thứ tự của tôi'], ['tang', 'Tăng nhiều nhất'], ['giam', 'Giảm nhiều nhất']].forEach(([k, t]) => { const b = el('button', null, t); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.k = k; b.onclick = () => { xepTd = k; veTd(); }; $('td-xep').append(b); });
+  $('td-sua').onclick = () => { suaTd = !suaTd; if (suaTd) xepTd = 'toi'; veTd(); };
+  $('td-form').addEventListener('submit', async (e) => {
+    e.preventDefault(); const i = $('td-ma'), m = i.value.trim().toUpperCase(); if (!m) { noiTd('Nhập mã muốn theo dõi.', 'err'); i.focus(); return; }
+    if (!kho && !(await tai())) { noiTd('Chưa tải được danh sách mã. Kiểm tra mạng rồi thử lại.', 'err'); return; }
+    if (!kho.m.has(m)) { noiTd('Trang chưa có số liệu của ' + m + '. Hiện có ' + kho.ma.length + ' mã, xem ở tab Tra cứu.', 'err'); return; }
+    if (dsTd().includes(m)) { noiTd(m + ' đã có trong danh sách.'); i.value = ''; return; }
+    if (await luuTd([m, ...dsTd()])) { noiTd('Đã thêm ' + m + '.', 'ok'); i.value = ''; }
+  });
+  function veTd() {
+    if (!kho || $('theo-doi').hidden) return; const t = tinHieu(), l = dsTd();
+    const khoa = [kho.cap_nhat, l.join(), suaTd, xepTd, t ? t.tt : ''].join('|'); if ($('td-ds').dataset.k === khoa) return; $('td-ds').dataset.k = khoa;
+    $('td-sua').textContent = suaTd ? 'Xong' : 'Sửa'; $('td-sua').setAttribute('aria-pressed', suaTd ? 'true' : 'false'); $('td-sua').hidden = !l.length;
+    $('td-xep').hidden = suaTd || l.length < 2; [...$('td-xep').children].forEach((b) => b.setAttribute('aria-checked', b.dataset.k === xepTd ? 'true' : 'false'));
+    const L = l.map((m) => { const x = kho.m.get(m); if (!x) return { ma: m }; const g = giaMoi(x); return { ma: m, x, gia: g ? g.gia : x.gia, p: g ? g.pct : x.pct_1d }; });
+    if (xepTd !== 'toi') L.sort((a, b) => (xepTd === 'tang' ? (b.p ?? -9) - (a.p ?? -9) : (a.p ?? 9) - (b.p ?? 9)));
+    $('td-ds').replaceChildren(...L.map((o, i) => {
+      const li = el('li', 'td-r'), b = el('button', 'td-b'); b.type = 'button'; li.dataset.ma = o.ma;
+      if (suaTd) { const xo = el('button', 'td-bo', '−'); xo.type = 'button'; xo.setAttribute('aria-label', 'Bỏ ' + o.ma + ' khỏi danh sách'); xo.onclick = () => boTd(o.ma); li.append(xo); }
+      const a = el('span', 'td-t'); a.append(el('b', null, o.ma), el('small', null, o.x ? o.x.gon : 'Chưa có số liệu')); b.append(a);
+      if (o.x) {
+        const m = mauGia(o.ma, o.gia, o.p), sp = el('span', 'td-s'), g = el('span', 'td-g'), k = klMua(o.x); sp.append(spark([...o.x.c.slice(-19), o.gia]));
+        g.append(nhay(el('span', 'a-num ' + m, fmt(o.gia)), 'td' + o.ma, o.gia), el('span', 'the-p ' + m, pct(o.p))); b.append(sp, g);
+        if (k && !suaTd) { const q = el('span', 'td-k'); q.append(el('b', k.mau, k.nhan), txt(' ' + k.cau)); b.append(q); }
+        b.onclick = () => window.tcMo(o.ma); b.setAttribute('aria-label', o.ma + ', giá ' + fmt(o.gia) + ', ' + pct(o.p) + '. Xem phân tích');
+      }
+      li.append(b);
+      if (suaTd) { const n = el('span', 'td-len'); [[-1, '↑', 'lên'], [1, '↓', 'xuống']].forEach(([d, c, ten]) => { const q = el('button', null, c); q.type = 'button'; q.disabled = i + d < 0 || i + d >= l.length; q.setAttribute('aria-label', 'Chuyển ' + o.ma + ' ' + ten); q.onclick = async () => { const n2 = l.slice(); [n2[i], n2[i + d]] = [n2[i + d], n2[i]]; await luuTd(n2); const f = $('td-ds').children[i + d]; if (f) f.querySelectorAll('.td-len button')[d < 0 ? 0 : 1].focus(); }; n.append(q); }); li.append(n); }
+      return li;
+    }));
+    if (!L.length) { const li = el('li', 'a-empty', 'Danh sách trống. Nhập mã ở ô trên, hoặc '), b = el('button', 'st-link', 'dùng lại danh sách mẫu'); b.type = 'button'; b.onclick = async () => { if (await luuTd(null)) noiTd('Đã dùng lại danh sách mẫu.', 'ok'); }; li.append(b, txt('.')); $('td-ds').append(li); }
+  }
+  dash.onData(veTd);
   /* trang đang mở mà có mã đổi tín hiệu sau lần lấy giá mới: báo ngay trên trang */
   function baoMoi(cu, nay) {
     if (!cu || !nay) return; const L = [];
-    nay.m.forEach((v, ma) => { const c = cu.m.get(ma); if (v.gd && c && c.loai !== v.loai) { L.push(v.loai === 'thung' ? ma + ' thủng cắt lỗ tham khảo, nếu đang giữ đặt bán ' + fmt(v.gd.gia) : ma + (v.loai === 'dat' ? ' đạt bộ lọc, đặt mua ' : ' chờ giá về ') + fmt(v.gd.mua)); } });
+    nay.m.forEach((v, ma) => { const c = cu.m.get(ma); if (v.loai !== 'chua' && c && c.loai !== v.loai) { L.push(v.loai === 'thung' ? ma + ' thủng cắt lỗ tham khảo, nếu đang giữ đặt bán ' + fmt(v.gd.gia) : ma + (v.loai === 'dat' ? ' đạt bộ lọc, đặt mua ' : ' chờ mua ') + fmt(v.gd.mua)); } });
     if (!L.length) return;
     $('bao-t').textContent = kho.cap_nhat.slice(11) + ': ' + L.slice(0, 3).join('. ') + '.' + (L.length > 3 ? ' Và ' + (L.length - 3) + ' mã khác.' : ''); $('bao').hidden = false;
   }
   $('bao-x').onclick = () => { $('bao').hidden = true; };
-  function veTin() {
-    const t = tinHieu(); $('tin-hieu').hidden = !t; if (!t) return;
-    const v = dash.data('vi_the'), giu = v.status === 'ok' ? v.data.map((x) => x.ma) : [], khoa = [kho.cap_nhat, giu.join(), t.tt, JSON.stringify(moHet)].join('|');
-    if ($('th-o').dataset.k === khoa) return; $('th-o').dataset.k = khoa;
-    $('th-luc').textContent = kho.ma.length + ' mã · giá lúc ' + kho.cap_nhat.slice(11) + ' ngày ' + dm(kho.cap_nhat.slice(0, 10));
-    $('th-gd').textContent = kho.trong ? 'Tạm tính trong phiên, tín hiệu có thể đổi trước giờ đóng cửa. Trang tự lấy giá mới khoảng 5 phút một lần, nên hãy so với bảng giá công ty chứng khoán trước khi đặt lệnh.' : 'Tính theo giá đóng cửa. Giá đặt lệnh dùng tham khảo cho phiên tới; kiểm tra giá trần, sàn trước khi đặt.';
-    $('th-tt').textContent = t.tt.startsWith('Có') ? 'Thị trường: VN-Index trên MA50, thuận lợi cho chiều mua.' : t.tt ? 'Thị trường: VN-Index dưới MA50. Đây là điều kiện bắt buộc của bộ lọc, nên hiện chưa mã nào được tính là đạt hay chờ mua.' : 'Chưa có số VN-Index so với MA50 nên chưa mã nào được tính là đạt.';
-    const L = [['dat', 'Chiều mua', 'Đạt bộ lọc', 'a-pos', 'Đủ cả 5 điều kiện'], ['cho', 'Chờ', 'Chờ giá về vùng hỗ trợ', 'a-warn', 'Đủ điều kiện khác, chỉ còn giá cao'], ['thung', 'Chiều bán', 'Thủng cắt lỗ tham khảo', 'a-neg', 'Giá xuống dưới mức cắt lỗ kỹ thuật, chưa hồi lại']];
-    $('th-o').replaceChildren(...L.map(([loai, k, ten, mau, mo]) => {
-      const ds = kho.ma.filter((x) => t.m.get(x.ma).loai === loai).sort((a, b) => giu.includes(b.ma) - giu.includes(a.ma)), d = el('div', 'th-d'), hd = el('div', 'th-hd'), c = el('div', 'tc-chips');
-      hd.append(el('span', 'a-pill ' + mau, k), el('b', null, ten + ': ' + ds.length + ' mã'), el('span', 'a-sub', mo)); hd.lastChild.classList.add('th-mo');
-      const hien = moHet[loai] ? ds : ds.slice(0, 5); c.className = 'th-list';
-      c.append(...hien.map((x) => {
-        const q = t.m.get(x.ma).gd, b = el('button', 'th-l' + (giu.includes(x.ma) ? ' th-giu' : '')), a = el('span', 'th-m'), f = el('span', 'th-g'); b.type = 'button'; b.title = x.gon; b.onclick = () => window.tcMo(x.ma);
-        a.append(el('b', null, x.ma), el('span', 'a-num', fmt(q.gia)), ...(giu.includes(x.ma) ? [el('span', 'a-pill a-neu', 'đang giữ')] : []), ...(t.m.get(x.ma).moi ? [el('span', 'a-pill ' + mau, 'mới')] : []));
-        if (loai === 'thung') f.append(txt('Nếu đang giữ, đặt bán '), el('b', 'a-num a-neg', fmt(q.gia)), txt(q.san ? ' · giá sàn ' + fmt(q.san) : ''));
-        else f.append(txt(loai === 'cho' ? 'Chờ mua ' : 'Đặt mua '), el('b', 'a-num a-pos', fmt(q.mua)), txt((loai === 'dat' && q.tran > q.mua ? ' · không mua quá ' + fmt(q.tran) : '') + ' · cắt lỗ ' + fmt(q.cat_lo) + ' · chốt lời ' + fmt(q.chot) + (loai === 'cho' && q.san && q.mua < q.san ? ' · hôm nay chưa đặt được vì dưới giá sàn ' + fmt(q.san) : '')));
-        b.append(a, f); return b;
-      }));
-      if (ds.length > hien.length) { const b = el('button', 'th-them', 'Xem thêm ' + (ds.length - hien.length) + ' mã'); b.type = 'button'; b.onclick = () => { moHet = { ...moHet, [loai]: 1 }; veTin(); }; c.append(b); }
-      d.append(hd); if (ds.length) d.append(c); return d;
-    }));
-    $('th-con').textContent = [...t.m.values()].filter((x) => x.loai === 'chua').length + ' mã còn lại chưa đạt bộ lọc. Muốn biết lý do, tìm mã đó ở tab Tra cứu. Đây là kết quả tính theo công thức, không phải khuyến nghị mua bán.';
-  }
   dash.onData(veTin);
   window.tcMo = (ma) => { openTab('bieu-do', true); o.value = ma; xem(ma, true); };
   window.tcSoLieu = (ma, gon) => {
