@@ -4,7 +4,7 @@
 <meta name="description" content="Xem giá, chỉ báo kỹ thuật và ghi danh mục cổ phiếu của riêng bạn. Không cần đăng nhập. Chỉ để tham khảo, không phải khuyến nghị đầu tư.">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cafef.vn; frame-src https://www.fireant.vn; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cafef.vn https://m.cafef.vn; frame-src https://www.fireant.vn; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Cpath d='M6 22l7-8 5 4 8-10' fill='none' stroke='%2322c55e' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -917,7 +917,10 @@ body { background: var(--color-bg); }
 
   /* ---------- Giá CafeF: trình duyệt hỏi thẳng khoảng 10 giây một lần, luôn hỏi đủ mọi mã nên không lộ mã đang giữ.
      Không phải dịch vụ công bố chính thức: hỏng hay bị chặn thì giãn nhịp, phien.json vẫn chạy làm dự phòng. ---------- */
-  const NHIP = 10000; let hen = 0, hongCf = 0, dangCf = false;
+  /* CafeF chuyển hướng điện thoại sang m.cafef.vn và ngược lại, mà chuyển hướng thì trình duyệt chặn: đoán trước, sai thì đổi địa chỉ */
+  const NHIP = 10000, MAY = ['cafef.vn', 'm.cafef.vn']; let may = /iPhone|iPod|Android|Mobi/i.test(navigator.userAgent) ? 1 : 0;
+  const hoiCf = (ds, signal) => fetch('https://' + MAY[may] + '/du-lieu/Ajax/PageNew/RealtimePricesHeader.ashx?symbols=' + ds.join(';'), { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal });
+  let hen = 0, hongCf = 0, dangCf = false;
   const gioVN = (ms) => new Date(ms + 7 * 3600e3), phutVN = () => { const n = gioVN(Date.now()), w = n.getUTCDay(); return w >= 1 && w <= 5 ? n.getUTCHours() * 60 + n.getUTCMinutes() : 0; };
   /* bỏ ATO, nghỉ trưa và ATC (14:30–14:45): lúc đó giá chỉ là tạm tính hoặc đứng yên */
   const gioCf = () => { const m = phutVN(); return (m >= 556 && m <= 692) || (m >= 781 && m < 870) || (m >= 886 && m <= 912); };
@@ -937,7 +940,7 @@ body { background: var(--color-bg); }
     if (gioCf() && ds.length) {
       dangCf = true; const huy = new AbortController(), t = setTimeout(() => huy.abort(), 8000);
       try {
-        const q = await fetch('https://cafef.vn/du-lieu/Ajax/PageNew/RealtimePricesHeader.ashx?symbols=' + ds.join(';'), { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: huy.signal });
+        let q; try { q = await hoiCf(ds, huy.signal); if (!q.ok) throw 0; } catch (e) { if (huy.signal.aborted) throw e; may = 1 - may; q = await hoiCf(ds, huy.signal); }
         const j = q.ok ? docCf(await q.json(), ds) : null; if (!j || !phienOk(j) || Object.keys(j.gia).length < ds.length / 2) throw 0;
         hongCf = 0;
         if (!phien || phien.ngay !== j.ngay || (j.gio >= phien.gio && (j.gio !== phien.gio || JSON.stringify(j.gia) !== JSON.stringify(Object.fromEntries(Object.keys(j.gia).map((m) => [m, phien.gia[m]])))))) await apGia({ ...j, gia: { ...(phien && phien.ngay === j.ngay ? phien.gia : {}), ...j.gia } });
