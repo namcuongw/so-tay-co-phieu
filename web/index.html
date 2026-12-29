@@ -663,11 +663,11 @@ body { background: var(--color-bg); }
       <p class="a-note" id="th-con"></p>
       <p class="a-note" id="th-gd"></p>
       <details class="st-them"><summary>Cách tính tín hiệu</summary><ul class="a-plans">
-        <li>Đây là kết quả tính theo công thức, không phải lời khuyên mua bán. Tín hiệu mua cần đủ 5 điều kiện: VN-Index trên MA50; điểm kỹ thuật từ +1 và không tiêu cực; giá đang trong vùng hỗ trợ; lãi : rủi ro từ 1,5; ít khi giảm quá cắt lỗ trong 2 phiên.</li>
+        <li>Đây là kết quả tính theo công thức, không phải lời khuyên mua bán. Tín hiệu mua cần đủ 7 điều kiện: VN-Index trên MA50; điểm kỹ thuật từ +1 và không tiêu cực; giá đang trong vùng hỗ trợ; lãi : rủi ro từ 1,5; ít khi giảm quá cắt lỗ trong 2 phiên; kết quả kinh doanh không yếu; thị trường chung không ở mức chưa thuận lợi.</li>
         <li>Lãi : rủi ro đã trừ phí mua 0,15% và phí + thuế bán 0,25%. “Không mua quá” là giá cao nhất còn đạt lãi : rủi ro 1,5 và còn trong vùng hỗ trợ.</li>
         <li>Rủi ro T+2: mua xong phải đến chiều T+2 mới bán được. Trang đếm trong khoảng 20 lượt 2 phiên gần nhất, bao nhiêu lần giá giảm sâu hơn khoảng cách tới cắt lỗ.</li>
         <li>Mục Bán gồm các mã đã đóng cửa dưới mức cắt lỗ tham khảo trong 5 phiên gần nhất và chưa hồi lên lại, hoặc đang thủng ngay trong phiên.</li>
-        <li>Kết quả kinh doanh được chấm riêng theo tối đa 5 tiêu chí: lợi nhuận 4 quý, lợi nhuận quý gần nhất, doanh thu 4 quý, ROE và nợ (ngân hàng, chứng khoán, bảo hiểm không chấm nợ). Mã đạt kỹ thuật mà kinh doanh yếu thì chỉ ghi “Cân nhắc”.</li>
+        <li>Kết quả kinh doanh được chấm riêng theo tối đa 5 tiêu chí: lợi nhuận 4 quý, lợi nhuận quý gần nhất, doanh thu 4 quý, ROE và nợ (ngân hàng, chứng khoán, bảo hiểm không chấm nợ). Kinh doanh yếu thì không báo mua. Thiếu số liệu thì không chặn nhưng ghi rõ. Tín hiệu bán chỉ theo giá, không theo kinh doanh.</li>
         <li>Bộ lọc này chưa được kiểm tra lại trên dữ liệu cũ, chưa chứng minh là có lãi.</li>
       </ul></details>
     </section>
@@ -2675,7 +2675,9 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
   let nho = null;
   function tinHieu() {
     const tg = dash.data('giay_m_tong'); if (!kho || tg.status !== 'ok') return null;
-    if (nho && nho.kho === kho && nho.tg === tg.data) return nho;
+    if (nho && nho.kho === kho && nho.tg === tg.data && nho.kdLan === kdLan && nho.cs === window.chiSoMoi()) return nho;
+    /* kinh doanh yếu hoặc thị trường chưa thuận lợi thì không báo mua, dù kỹ thuật đã đạt; đang tải số liệu kinh doanh thì cũng chưa báo */
+    const M = tt1(), chanMua = (x) => { const D = kd(x); return !!(M && M.loai === 'yeu') || (D ? D.loai === 'yeu' : !kdXong || kdDang.has(x.ma)); };
     const m = new Map(), tt = String((tg.data.find((r) => r.chi_so === 'VN-Index trên MA50') || {}).gia_tri || '');
     const xet = (x, g) => {
       /* trong phiên: thủng mức mới, hoặc đã thủng ở phiên trước mà giá chưa hồi lại */
@@ -2683,21 +2685,25 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
       const buoc = x.san === 'UPCoM' ? 100 : 10, chan = (v) => Math.floor(v / buoc + 1e-9) * buoc, den = Math.min(x.vung_mua_den, k.gia_toi_da || 0);
       const gd = { k, gia: k.gia, mua: chan(Math.min(k.gia, den)), tran: chan(den), cat_lo: x.cat_lo_vung_mua, chot: x.muc_tieu_1, san: g ? x.san_hn : null };
       if (g && x.dieu_chinh) return { loai: 'chua', ten: 'Điều chỉnh giá', mau: 'a-neu', dc: true };
+      if (!thung && k.bac <= 1 && chanMua(x)) return { loai: 'chua', ten: 'Chưa đạt', mau: 'a-neu', gd };
       return k.bac === 0 ? { loai: 'dat', ten: 'Đạt bộ lọc', mau: 'a-pos', gd } : thung ? { loai: 'thung', ten: 'Thủng cắt lỗ', mau: 'a-neg', gd } : k.bac === 1 ? { loai: 'cho', ten: 'Chờ giá về', mau: 'a-warn', gd } : { loai: 'chua', ten: 'Chưa đạt', mau: 'a-neu', gd };
     };
     kho.ma.forEach((x) => { const g = giaMoi(x), v = xet(x, g); v.moi = !!g && v.loai !== 'chua' && xet(x, null).loai !== v.loai; m.set(x.ma, v); });
-    return nho = { kho, tg: tg.data, m, tt };
+    return nho = { kho, tg: tg.data, kdLan, cs: window.chiSoMoi(), M, m, tt };
   }
   window.tcTin = (ma) => { const t = tinHieu(); return t && t.m.get(ma); };
   /* ---------- Kết luận mua/bán bằng lời, dùng chung cho mọi tab ---------- */
   function dieuKien(x) {
     const t = tinHieu(), v = t && t.m.get(x.ma); if (!v || !v.gd) return null;
-    const k = v.gd.k, s1 = (n) => so1(n), trong = k.vung && k.gia >= k.vung[0] && k.gia <= k.vung[1];
+    const D = kd(x), k = v.gd.k, s1 = (n) => so1(n), trong = k.vung && k.gia >= k.vung[0] && k.gia <= k.vung[1];
     return [['VN-Index trên MA50', t.tt.startsWith('Có'), t.tt.startsWith('Có') ? 'thuận lợi' : 'đang dưới'],
       ['Kỹ thuật từ +1 điểm', x.diem_tin_hieu >= 1 && x.nhan_dinh !== 'Tiêu cực', (x.diem_tin_hieu > 0 ? '+' : x.diem_tin_hieu < 0 ? '−' : '') + Math.abs(x.diem_tin_hieu) + ' điểm'],
       ['Giá trong vùng hỗ trợ', !!trong, trong ? 'đang trong vùng' : k.vung && k.gia > k.vung[1] ? 'cao hơn ' + s1((k.gia / k.vung[1] - 1) * 100) + '%' : 'đã thấp hơn'],
       ['Lãi : rủi ro từ 1,5', k.rr >= GY.RR, k.rr == null || k.lai <= 0 ? 'không đủ bù phí' : 'đang ' + s1(k.rr)],
-      ['Ít rủi ro T+2', k.t2_n >= 10 && k.t2_k / k.t2_n <= GY.T2, k.t2_k + '/' + k.t2_n + ' lần giảm sâu']];
+      ['Ít rủi ro T+2', k.t2_n >= 10 && k.t2_k / k.t2_n <= GY.T2, k.t2_k + '/' + k.t2_n + ' lần giảm sâu'],
+      /* null: không có số liệu để xét, không tính là đạt cũng không chặn */
+      ['Kinh doanh không yếu', D && D.loai ? D.loai !== 'yeu' : !kdXong || kdDang.has(x.ma) ? false : null, D ? D.nhan : !kdXong || kdDang.has(x.ma) ? 'đang tải' : 'chưa có số liệu'],
+      ['Thị trường chung không xấu', t.M ? t.M.loai !== 'yeu' : null, t.M ? t.M.nhan : 'chưa có số liệu']];
   }
   const keHoach = (gd, cho) => (cho ? 'Chờ mua ' : 'Đặt mua ') + fmt(gd.mua) + (!cho && gd.tran > gd.mua ? ', không mua quá ' + fmt(gd.tran) : '') + '. Cắt lỗ ' + fmt(gd.cat_lo) + ', chốt lời ' + fmt(gd.chot) + '.' + (cho && gd.san && gd.mua < gd.san ? ' Hôm nay chưa đặt được vì dưới giá sàn ' + fmt(gd.san) + '.' : '');
   const mucThung = (x) => Math.max(x.cl0 != null && x.gia <= x.cl0 ? x.cl0 : 0, x.cat_lo_vung_mua);
@@ -2705,11 +2711,13 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     const t = tinHieu(), v = t && t.m.get(x.ma); if (!v) return null;
     if (v.dc) return { nhan: 'Tạm không đánh giá.', mau: 'a-warn', cau: 'Hôm nay giá tham chiếu được điều chỉnh, các mức giá cũ không còn đúng. Trang tính lại sau giờ đóng cửa.' };
     const D = kd(x), K = D && D.loai;
-    if (v.loai === 'dat') return K === 'yeu' ? { nhan: 'Cân nhắc.', mau: 'a-warn', cau: 'Kỹ thuật đạt nhưng kết quả kinh doanh yếu, nếu mua chỉ nên ngắn hạn. ' + keHoach(v.gd) } : { nhan: 'Có thể mua.', mau: 'a-pos', cau: keHoach(v.gd) + (K === 'tot' ? ' Kết quả kinh doanh tốt.' : '') };
-    if (v.loai === 'cho') return { nhan: 'Chờ giá về.', mau: 'a-warn', cau: keHoach(v.gd, true) + (K === 'yeu' ? ' Kết quả kinh doanh yếu, nên cân nhắc kỹ.' : K === 'tot' ? ' Kết quả kinh doanh tốt.' : '') };
+    const them = K === 'tot' ? ' Kết quả kinh doanh tốt.' : K ? '' : ' Chưa đủ số liệu kinh doanh để xét, nên tự kiểm tra thêm.';
+    if (v.loai === 'dat') return { nhan: 'Có thể mua.', mau: 'a-pos', cau: keHoach(v.gd) + them };
+    if (v.loai === 'cho') return { nhan: 'Chờ giá về.', mau: 'a-warn', cau: keHoach(v.gd, true) + them };
     if (v.loai === 'thung') return { nhan: 'Không mua.', mau: 'a-neg', cau: 'Giá đã thủng mức cắt lỗ tham khảo ' + fmt(mucThung(x)) + ' và chưa hồi lên lại.' };
-    const thieu = (dieuKien(x) || []).filter((d) => !d[1]).length;
-    return { nhan: 'Chưa nên mua.', mau: 'a-neu', cau: 'Còn thiếu ' + thieu + ' trong 5 điều kiện.' + (v.gd.mua > v.gd.cat_lo ? ' Khi đủ điều kiện: mua quanh ' + fmt(v.gd.mua) + ', cắt lỗ ' + fmt(v.gd.cat_lo) + ', chốt lời ' + fmt(v.gd.chot) + '.' : '') + (K === 'tot' ? ' Kinh doanh tốt, đáng theo dõi.' : K === 'yeu' ? ' Kết quả kinh doanh cũng đang yếu.' : '') };
+    const dk = dieuKien(x) || [], thieu = dk.filter((d) => d[1] === false).length, dau = 'Còn thiếu ' + thieu + ' trong ' + dk.length + ' điều kiện.';
+    if (K === 'yeu') return { nhan: 'Chưa nên mua.', mau: 'a-neu', cau: 'Kết quả kinh doanh yếu nên trang không báo mua mã này' + (thieu > 1 ? ', và còn thiếu ' + (thieu - 1) + ' điều kiện khác.' : ', dù kỹ thuật đã đạt.') };
+    return { nhan: 'Chưa nên mua.', mau: 'a-neu', cau: dau + (v.gd.mua > v.gd.cat_lo ? ' Khi đủ điều kiện: mua quanh ' + fmt(v.gd.mua) + ', cắt lỗ ' + fmt(v.gd.cat_lo) + ', chốt lời ' + fmt(v.gd.chot) + '.' : '') + (K === 'tot' ? ' Kinh doanh tốt, đáng theo dõi.' : '') };
   }
   function klGiu(x, gia, p) {
     const t = tinHieu(), v = t && t.m.get(x.ma); if (!v || gia == null) return null;
@@ -2727,7 +2735,7 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     const M = tt1(), D = kd(x), ba = el('div', 'kd-ba'); ba.append(...(M ? [el('span', 'a-pill ' + M.mau, 'Thị trường: ' + M.nhan)] : []), ...(D ? [el('span', 'a-pill ' + D.mau, 'Kinh doanh: ' + D.nhan)] : []));
     const o1 = (t, k) => { const d = el('div', 'pt-o'); d.append(el('span', 'pt-k', t), el('b', 'pt-n ' + k.mau, k.nhan.replace('.', '')), el('p', null, k.cau)); return d; };
     hai.append(...(giu ? [o1('Bạn đang giữ', g), o1('Nếu muốn mua thêm', m)] : [o1('Nếu chưa có', m), o1('Nếu đang giữ', g)])); o.append(el('h3', null, 'Phân tích mua/bán'), ...(ba.childNodes.length ? [ba] : []), hai);
-    if (dk) { const u = el('ul', 'pt-dk'); u.append(...dk.map(([t, ok, c]) => { const l = el('li', ok ? 'dat' : null); l.append(el('i', null, ok ? '✓' : '✕'), el('span', null, t), el('span', 'c', c)); l.firstChild.setAttribute('aria-label', ok ? 'Đạt' : 'Chưa đạt'); return l; })); o.append(el('p', 'pt-k', 'Điều kiện mua: đạt ' + dk.filter((d) => d[1]).length + '/5'), u); }
+    if (dk) { const u = el('ul', 'pt-dk'); u.append(...dk.map(([t, ok, c]) => { const l = el('li', ok ? 'dat' : ok == null ? 'vua' : null); l.append(el('i', null, ok ? '✓' : ok == null ? '–' : '✕'), el('span', null, t), el('span', 'c', c)); l.firstChild.setAttribute('aria-label', ok ? 'Đạt' : ok == null ? 'Chưa xét được' : 'Chưa đạt'); return l; })); o.append(el('p', 'pt-k', 'Điều kiện mua: đạt ' + dk.filter((d) => d[1]).length + '/' + dk.length), u); }
     return o;
   }
   /* ---------- Trang chủ: Mua | Chờ | Bán ---------- */
@@ -2745,14 +2753,14 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
   }
   function veTin() {
     const t = tinHieu(); $('tin-hieu').hidden = !t; if (!t) return;
-    const giu = maGiu(), Q = quanTam(), xet = tatCa ? kho.ma : kho.ma.filter((x) => Q.has(x.ma)), khoa = [kho.cap_nhat, kho.lan, kdLan, giu.join(), tatCa, kho.ma.length, [...Q].join(), t.tt, thChon, JSON.stringify(moHet)].join('|');
+    const giu = maGiu(), Q = quanTam(), xet = tatCa ? kho.ma : kho.ma.filter((x) => Q.has(x.ma)), khoa = [kho.cap_nhat, kho.lan, kdLan, giu.join(), t.M && t.M.loai, tatCa, kho.ma.length, [...Q].join(), t.tt, thChon, JSON.stringify(moHet)].join('|');
     if ($('th-o').dataset.k === khoa) return; $('th-o').dataset.k = khoa; $('th-o').classList.toggle('doi', $('th-o').dataset.loai !== thChon); $('th-o').dataset.loai = thChon;
     const nhom = Object.fromEntries(NH.map(([l]) => [l, xet.filter((x) => t.m.get(x.ma).loai === l).sort((a, b) => giu.includes(b.ma) - giu.includes(a.ma) || t.m.get(b.ma).moi - t.m.get(a.ma).moi || b.gt20 - a.gt20)]));
     const i = NH.findIndex((n) => n[0] === thChon); $('th-seg').style.setProperty('--i', i);
     [...$('th-seg').children].forEach((b, j) => { b.textContent = NH[j][1] + ' ' + nhom[NH[j][0]].length; b.setAttribute('aria-checked', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; });
     $('th-luc').textContent = 'giá lúc ' + kho.cap_nhat.slice(11) + ' ngày ' + dm(kho.cap_nhat.slice(0, 10));
     $('th-gd').textContent = kho.trong ? 'Tạm tính trong phiên, tín hiệu có thể đổi trước giờ đóng cửa. ' + (kho.nguon ? 'Giá lấy từ CafeF khoảng 10 giây một lần. ' : 'Giá trễ vài phút. ') + 'Hãy so với bảng giá công ty chứng khoán trước khi đặt lệnh.' : 'Tính theo giá đóng cửa. Giá đặt lệnh dùng tham khảo cho phiên tới; kiểm tra giá trần, sàn trước khi đặt.';
-    $('th-tt').textContent = t.tt.startsWith('Có') ? 'VN-Index trên MA50, thuận lợi cho chiều mua.' : t.tt ? 'VN-Index đang dưới MA50 (giá trung bình 50 phiên), nên trang chưa cho tín hiệu mua mã nào. Khi thị trường yếu, mua dễ bị cắt lỗ.' : 'Chưa có số VN-Index so với MA50 nên chưa mã nào được tính là đạt.';
+    $('th-tt').textContent = t.tt.startsWith('Có') && t.M && t.M.loai === 'yeu' ? 'Thị trường chung đang chưa thuận lợi, nên trang chưa cho tín hiệu mua mã nào.' : t.tt.startsWith('Có') ? 'VN-Index trên MA50, thuận lợi cho chiều mua. Mã kinh doanh yếu không được báo mua.' : t.tt ? 'VN-Index đang dưới MA50 (giá trung bình 50 phiên), nên trang chưa cho tín hiệu mua mã nào. Khi thị trường yếu, mua dễ bị cắt lỗ.' : 'Chưa có số VN-Index so với MA50 nên chưa mã nào được tính là đạt.';
     $('th-tt').hidden = thChon === 'thung';
     $('th-o').replaceChildren(...NH.map(([loai, , ten, mau]) => {
       const ds = nhom[loai], d = el('div', 'th-d'), hd = el('div', 'th-hd'), c = el('div', 'th-list'); d.hidden = loai !== thChon;
@@ -2761,8 +2769,8 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
       c.append(...hien.map((x) => { const q = t.m.get(x.ma).gd, san = q.san && q.gia <= q.san; return dongTin(x, t, giu, loai === 'thung' ? 'Nếu đang giữ, đặt bán ' + fmt(q.gia) + (san ? '. Đang ở giá sàn, có thể khó khớp.' : q.san ? '. Giá sàn ' + fmt(q.san) + '.' : '.') : keHoach(q, loai === 'cho'), true); }));
       if (ds.length > hien.length) { const b = el('button', 'th-them', 'Xem thêm ' + (ds.length - hien.length) + ' mã'); b.type = 'button'; b.onclick = () => { moHet = { ...moHet, [loai]: 1 }; veTin(); }; c.append(b); }
       if (loai === 'dat' && !ds.length) {
-        const gan = xet.map((x) => [x, dieuKien(x)]).filter(([x, k]) => k && t.m.get(x.ma).loai === 'chua' && (!tatCa || (k[1][1] && x.gt20 >= 5)) && t.m.get(x.ma).gd.mua > x.cat_lo_vung_mua).map(([x, k]) => [x, k.filter((q) => !q[1])]).sort((a, b) => a[1].length - b[1].length || b[0].diem_tin_hieu - a[0].diem_tin_hieu || b[0].gt20 - a[0].gt20).slice(0, 5);
-        if (gan.length) { c.append(el('h3', null, 'Gần đủ điều kiện nhất'), ...gan.map(([x, th]) => { const q = t.m.get(x.ma).gd; return dongTin(x, t, giu, 'Chưa đủ điều kiện' + (th.some((k) => !/^VN/.test(k[0])) ? ', còn vướng: ' + th.filter((k) => !/^VN/.test(k[0])).map((k) => k[0].toLowerCase() + ' (' + k[2] + ')').join('; ') : ' do thị trường chung') + '. Khi đủ: mua quanh ' + fmt(q.mua) + ', cắt lỗ ' + fmt(q.cat_lo) + ', chốt lời ' + fmt(q.chot) + '.'); })); }
+        const gan = xet.map((x) => [x, dieuKien(x)]).filter(([x, k]) => k && k[5][1] !== false && t.m.get(x.ma).loai === 'chua' && (!tatCa || (k[1][1] && x.gt20 >= 5)) && t.m.get(x.ma).gd.mua > x.cat_lo_vung_mua).map(([x, k]) => [x, k.filter((q) => q[1] === false)]).sort((a, b) => a[1].length - b[1].length || b[0].diem_tin_hieu - a[0].diem_tin_hieu || b[0].gt20 - a[0].gt20).slice(0, 5);
+        if (gan.length) { c.append(el('h3', null, 'Gần đủ điều kiện nhất'), ...gan.map(([x, th]) => { const q = t.m.get(x.ma).gd; return dongTin(x, t, giu, 'Chưa đủ điều kiện' + (th.some((k) => !/^(VN|Thị trường)/.test(k[0])) ? ', còn vướng: ' + th.filter((k) => !/^(VN|Thị trường)/.test(k[0])).map((k) => k[0].toLowerCase() + ' (' + k[2] + ')').join('; ') : ' do thị trường chung') + '. Khi đủ: mua quanh ' + fmt(q.mua) + ', cắt lỗ ' + fmt(q.cat_lo) + ', chốt lời ' + fmt(q.chot) + '.'); })); }
       }
       if (c.childNodes.length) d.append(c); return d;
     }));
@@ -2790,7 +2798,7 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
   });
   function veTd() {
     if (!kho || $('theo-doi').hidden) return; const t = tinHieu(), l = dsTd();
-    const khoa = [...(suaTd ? [] : [kho.cap_nhat, kho.lan, kdLan]), kho.ma.length, l.join(), suaTd, xepTd, t ? t.tt : ''].join('|'); if ($('td-ds').dataset.k === khoa) return; $('td-ds').dataset.k = khoa;
+    const khoa = [...(suaTd ? [] : [kho.cap_nhat, kho.lan, kdLan]), kho.ma.length, l.join(), suaTd, xepTd, t ? t.tt + (t.M && t.M.loai) : ''].join('|'); if ($('td-ds').dataset.k === khoa) return; $('td-ds').dataset.k = khoa;
     $('td-sua').textContent = suaTd ? 'Xong' : 'Sửa'; $('td-sua').setAttribute('aria-pressed', suaTd ? 'true' : 'false'); $('td-sua').hidden = !l.length;
     $('td-xep').hidden = suaTd || l.length < 2; [...$('td-xep').children].forEach((b) => b.setAttribute('aria-checked', b.dataset.k === xepTd ? 'true' : 'false'));
     const L = l.map((m) => { const x = kho.m.get(m); if (!x) return { ma: m }; const g = giaMoi(x); return { ma: m, x, gia: g ? g.gia : x.gia, p: g ? g.pct : x.pct_1d }; });
