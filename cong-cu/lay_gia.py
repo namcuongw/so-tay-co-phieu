@@ -8,13 +8,13 @@ web = sys.argv[1]; ma = [o['ma'] for o in json.load(open(web + '/tra-cuu.json', 
 def hoi(duong, ds):
     q = urllib.request.Request(VC + '/api/price/' + duong + '/getList', json.dumps({'symbols': ds}).encode(),
                                {'Content-Type': 'application/json', 'Referer': VC + '/', 'Origin': VC, 'User-Agent': 'Mozilla/5.0'})
-    for lan in range(5):  # thỉnh thoảng nguồn trả lỗi 400 trong vài chục giây rồi tự hết
+    for lan in range(3):  # nguồn từ chối thì không thử dồn, lượt sau lấy lại
         try:
             return json.load(urllib.request.urlopen(q, timeout=20))
         except (OSError, ValueError) as e:
-            print('lần', lan + 1, duong, e, (e.read(200) if hasattr(e, 'read') else b'').decode('utf8', 'replace'))
-            if lan == 4: raise
-            time.sleep(4 * (lan + 1))
+            print('lần', lan + 1, duong, e, (e.read(200) if hasattr(e, 'read') else b'').decode('utf8', 'replace'), {k: v[:60] for k, v in (getattr(e, 'headers', None) or {}).items() if k.lower() in ('server', 'via', 'cf-ray', 'retry-after', 'content-type', 'x-cache')})
+            if lan == 2: raise
+            time.sleep(3 * (lan + 1))
 
 
 def chi_so(ngay):

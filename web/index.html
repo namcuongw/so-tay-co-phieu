@@ -4,7 +4,7 @@
 <meta name="description" content="Xem giá, chỉ báo kỹ thuật và ghi danh mục cổ phiếu của riêng bạn. Không cần đăng nhập. Chỉ để tham khảo, không phải khuyến nghị đầu tư.">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src https://www.fireant.vn; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Cpath d='M6 22l7-8 5 4 8-10' fill='none' stroke='%2322c55e' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -536,6 +536,8 @@ body { background: var(--color-bg); }
 .td-r:has(.td-bo) .td-b { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 8px 10px 12px; } .td-r:has(.td-bo) .td-s { display: none; }
 @media (max-width: 23rem) { .tc-the .a-quote { flex-wrap: wrap; } #tc-form { flex-wrap: wrap; } .td-b { grid-template-columns: minmax(0, 1fr) auto; } .td-b .td-s { display: none; } .td-len button { width: 36px; } .td-len { padding-right: 4px; } .pt-dk li { grid-template-columns: 22px minmax(0, 1fr); } .pt-dk .c { grid-column: 2; text-align: left; } }
 .a { overflow-x: clip; } .a-page, .a-page > .a-sec { grid-template-columns: minmax(0, 1fr); } .a-page > *, .a-sec > * { min-width: 0; } .td-t b { white-space: nowrap; }
+@media (max-width: 40rem) { .tt .tt-kh { height: 478px; } }
+.tt { background: var(--color-panel); border-radius: 16px; padding: 12px 16px; display: grid; gap: 8px; } .tt[hidden], .tt-kh[hidden] { display: none; } .tt-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 650; } .tt .a-note { margin: 0; } .tt-kh { background: #fff; border-radius: 12px; overflow: hidden; height: 374px; animation: hien .4s var(--lx); } .tt-kh iframe { display: block; width: 100%; height: 100%; border: 0; color-scheme: light; }
 </style>
 </head>
 <body>
@@ -674,6 +676,11 @@ body { background: var(--color-bg); }
       <p class="a-entry-msg" id="tc-msg" role="status" aria-live="polite"></p>
       <div id="tc-nhanh" class="tc-chips"></div>
       <div id="tc-goi" class="tc-chips" hidden></div>
+      <div class="tt" id="tt" hidden>
+        <div class="tt-hd"><span id="tt-ten"></span><button type="button" class="bt-btn" id="tt-nut" aria-pressed="false">Xem giá trực tiếp</button></div>
+        <div class="tt-kh" id="tt-kh" hidden></div>
+        <p class="a-note" id="tt-ghi"></p>
+      </div>
       <div id="tc-kq" hidden></div>
       <details class="st-them" id="tc-nhom"><summary>Xem các mã có sẵn</summary><div id="tc-nhom-o"></div></details>
     </section>
@@ -2444,6 +2451,18 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     if (x.khoi_ngoai_5p_ty) Y.push('Khối ngoại ' + (x.khoi_ngoai_5p_ty > 0 ? 'mua' : 'bán') + ' ròng ' + df.format(Math.abs(x.khoi_ngoai_5p_ty)) + ' tỷ đ trong 5 phiên.');
     return Y;
   }
+  /* ---------- Giá trực tiếp: khung nhúng chính thức của FireAnt (fireant.vn/Widgets/Embed). Chỉ tải khi người xem bấm. ---------- */
+  let ttMo = false;
+  function veTT() {
+    const o = $('tt'), kh = $('tt-kh'); o.hidden = !chon || kq.hidden; $('tt-nut').textContent = ttMo ? 'Tắt' : 'Xem giá trực tiếp'; $('tt-nut').setAttribute('aria-pressed', ttMo ? 'true' : 'false');
+    const ma = ttMo && !o.hidden && !$('bieu-do').hidden ? chon : ''; kh.hidden = !ma; $('tt-ten').textContent = 'Giá trực tiếp ' + (chon || '');
+    $('tt-ghi').textContent = ttMo ? 'Khung giá do FireAnt cung cấp, đơn vị nghìn đồng, tự nhảy trong phiên. Phân tích bên dưới tính theo giá trang lấy vài phút một lần.' : 'Khung giá của FireAnt, tự nhảy trong phiên. Khi mở, FireAnt biết bạn xem mã nào, không thấy danh mục của bạn.';
+    if (kh.dataset.ma === ma) return; kh.dataset.ma = ma; if (!ma) { kh.replaceChildren(); return; }
+    const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-scripts allow-same-origin'); f.referrerPolicy = 'no-referrer'; f.title = 'Giá trực tiếp ' + ma + ' từ FireAnt';
+    f.src = 'https://www.fireant.vn/Widgets/Quote?' + new URLSearchParams({ container_id: 'tt', symbols: ma, locale: 'vi', price_line_color: '#1668e3', grid_color: '#dddddd', label_color: '#777777', height: '170px' }); kh.replaceChildren(f);
+  }
+  $('tt-nut').onclick = () => { ttMo = !ttMo; veTT(); };
+  new MutationObserver(veTT).observe($('bieu-do'), { attributes: true, attributeFilter: ['hidden'] }); new MutationObserver(veTT).observe(kq, { attributes: true, attributeFilter: ['hidden'] });
   function ve() {
     if (!chon || !kho) return;
     const x = kho.m.get(chon), rows = dong(x), last = rows[rows.length - 1], g = giaMoi(x), gia = g ? g.gia : x.gia, p = g ? g.pct : x.pct_1d;
@@ -2469,7 +2488,7 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     const dgp = el('div'); dgp.append(el('h3', null, 'Định giá'), el('p', 'tc-canh', dg && dg.gia_tri_hop_ly ? 'Giá trị hợp lý đã tính: ' + fmt(dg.gia_tri_hop_ly) + ' đ (' + pct(dg.gia_tri_hop_ly / gia - 1) + ' so với giá hiện tại). Xem thêm ở tab Theo dõi.' : 'Chưa có định giá. Phần trên chỉ là phân tích kỹ thuật, chưa xét kết quả kinh doanh.'));
     the.append(dgp, el('p', 'a-note', 'Các mức giá tính từ phiên ' + dm(x.ngay) + ' bằng công thức cố định. Chỉ để tham khảo, không phải khuyến nghị đầu tư.'));
     const nut = el('div', 'tc-chips'); nut.append(nutGpt(x.ma)); the.append(nut);
-    kq.replaceChildren(the); kq.hidden = false; ctB = ct;
+    kq.replaceChildren(the); kq.hidden = false; ctB = ct; veTT();
     veGia(ct, { ma: x.ma, rows: rows.slice(-KH.find((q) => q[0] === kh)[1]), last, g, zone, gia, lv: [...(giu ? [{ v: giu.gia_von, c: 'var(--vn-ref)', line: true, s: 'Vốn' }] : []), { v: T, c: 'var(--color-ok)', line: true, s: 'CL1' }, { v: S, c: 'var(--color-bad)', line: true, s: 'Cắt lỗ' }] });
   }
   async function xem(vao, cuon) {
