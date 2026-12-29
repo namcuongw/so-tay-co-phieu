@@ -1,6 +1,6 @@
 name: Nhịp cập nhật trong phiên
-# Một việc chạy nền gọi "Cập nhật và đưa trang lên" mỗi 5 phút trong giờ khớp lệnh.
-# Lịch của GitHub hay trễ nên gọi sớm và gọi dự phòng; lần dư tự chờ rồi lo buổi sau hoặc tự nghỉ.
+# Một việc chạy nền gọi "Cập nhật và đưa trang lên" khoảng 2 phút một lần trong giờ khớp lệnh.
+# Lịch của GitHub hay trễ hoặc bỏ lượt: hết buổi sáng tự gọi buổi chiều, hết buổi chiều tự gọi lần tính số liệu đóng cửa.
 on:
   schedule:
     - cron: '13 1 * * 1-5'  # 8:13 giờ Việt Nam
@@ -31,5 +31,11 @@ jobs:
           while [ $(phut) -lt $dau ]; do sleep 20; done
           while [ $(phut) -le $cuoi ]; do
             gh workflow run cap-nhat.yml -R "$GITHUB_REPOSITORY" --ref main -f che_do=phien && echo "$(date +%H:%M) đã gọi" || echo "$(date +%H:%M) gọi không được"
-            sleep 300
+            sleep 120
           done
+          if [ $cuoi = 691 ]; then
+            gh workflow run nhip.yml -R "$GITHUB_REPOSITORY" --ref main
+          else
+            while [ $(phut) -lt 912 ]; do sleep 20; done
+            gh workflow run cap-nhat.yml -R "$GITHUB_REPOSITORY" --ref main -f che_do=day-du
+          fi

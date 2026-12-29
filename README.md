@@ -6,7 +6,7 @@ Chỉ để tham khảo, không phải khuyến nghị đầu tư.
 
 - `web/`: trang và số liệu.
 - `cong-cu/`: chương trình tính số liệu, tự chạy 16:12 và 21:12 các ngày thứ Hai đến thứ Sáu.
-- Trong phiên: "Nhịp cập nhật trong phiên" (`.github/workflows/nhip.yml`) gọi `cong-cu/lay_gia.py` mỗi 5 phút, 9:16–11:31 và 13:01–14:50. Giá này nằm ở `phien.json`, chỉ có trên trang, không lưu vào kho.
+- Trong phiên: "Nhịp cập nhật trong phiên" (`.github/workflows/nhip.yml`) gọi `cong-cu/lay_gia.py` khoảng 2 phút một lần, 9:16–11:31 và 13:01–14:50. Giá này nằm ở `phien.json`, chỉ có trên trang, không lưu vào kho.
 
 ## Khi trang bị lỗi
 

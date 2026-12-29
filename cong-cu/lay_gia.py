@@ -5,8 +5,8 @@ VN = dt.timezone(dt.timedelta(hours=7)); VC = 'https://trading.vietcap.com.vn'
 web = sys.argv[1]; ma = [o['ma'] for o in json.load(open(web + '/tra-cuu.json', encoding='utf8'))['ma']]
 
 
-def hoi():
-    q = urllib.request.Request(VC + '/api/price/symbols/getList', json.dumps({'symbols': ma}).encode(),
+def hoi(duong, ds):
+    q = urllib.request.Request(VC + '/api/price/' + duong + '/getList', json.dumps({'symbols': ds}).encode(),
                                {'Content-Type': 'application/json', 'Referer': VC + '/', 'Origin': VC, 'User-Agent': 'Mozilla/5.0'})
     for lan in range(3):
         try:
@@ -16,9 +16,22 @@ def hoi():
             time.sleep(5)
 
 
+def chi_so(ngay):
+    try:
+        L = {x['symbol']: x for x in hoi('marketIndex', ['VNINDEX', 'VN30', 'HNXUpcomIndex'])}
+    except Exception:
+        return {}
+    ra = {}
+    for k, ten in (('VNINDEX', 'VN-Index'), ('VN30', 'VN30'), ('HNXUpcomIndex', 'UPCoM')):
+        x = L.get(k) or {}; g, t = float(x.get('price') or 0), float(x.get('refPrice') or 0)
+        if g and t and abs(g / t - 1) < .2 and str(x.get('time', ''))[:10] == ngay:  # giờ UTC, trong phiên trùng ngày Việt Nam
+            ra[ten] = [round(g, 2), round(g - t, 2), round(g / t - 1, 5), int(x.get('totalStockIncrease') or 0), int(x.get('totalStockDecline') or 0), round(float(x.get('totalValue') or 0) / 1000)]
+    return ra
+
+
 def main():
     nay = dt.datetime.now(VN); ngay = nay.date().isoformat(); gia = {}; lo = 0
-    for x in hoi():
+    for x in hoi('symbols', ma):
         i, m = x.get('listingInfo') or {}, x.get('matchPrice') or {}
         g, tc, tran, san = [int(v or 0) for v in (m.get('matchPrice'), i.get('refPrice'), i.get('ceiling'), i.get('floor'))]
         luc = m.get('receivedTime') or ''
@@ -29,8 +42,8 @@ def main():
         gia[i['symbol']] = [g, tc, tran, san]
     if len(gia) < 60 or lo > 5: print(f'BỎ QUA: mới có giá của {len(gia)} mã, {lo} mã giá lạ'); return
     gio = min(nay.strftime('%H:%M'), '15:00')
-    s = json.dumps({'ngay': ngay, 'gio': gio, 'gia': gia}, separators=(',', ':'))
-    open(web + '/phien.json', 'w').write(s); print(f'CÓ GIÁ {len(gia)} mã lúc {gio} ngày {ngay}, {len(s)} byte')
+    s = json.dumps({'ngay': ngay, 'gio': gio, 'chi_so': chi_so(ngay), 'gia': gia}, ensure_ascii=False, separators=(',', ':'))
+    open(web + '/phien.json', 'w', encoding='utf8').write(s); print(f'CÓ GIÁ {len(gia)} mã lúc {gio} ngày {ngay}, {len(s)} byte')
     if os.environ.get('GITHUB_OUTPUT'): open(os.environ['GITHUB_OUTPUT'], 'a').write('co=1\n')
 
 
