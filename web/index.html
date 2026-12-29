@@ -503,7 +503,7 @@ body { background: var(--color-bg); }
 /* phân tích mua/bán */
 .kl { margin: 0; font-size: 15px; line-height: 1.5; } .pt { display: grid; gap: 10px; } .tc-the .pt h3 { margin: 0; }
 .pt-hai { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 8px; } .pt-o { background: var(--nen2); border-radius: 14px; padding: 12px 14px; display: grid; gap: 3px; align-content: start; } .pt-o p { margin: 2px 0 0; line-height: 1.5; font-size: 15px; } .pt-n { font-size: 20px; letter-spacing: -.01em; } .pt-k { font-size: 13px; color: var(--color-fg-muted); margin: 0; }
-.pt-dk { list-style: none; margin: 0; padding: 0; } .pt-dk li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--color-border-line); font-size: 14px; } .pt-dk li:first-child { border-top: 0; } .pt-dk i { font-style: normal; font-size: 12px; font-weight: 700; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: var(--vn-red); background: color-mix(in srgb, currentColor 16%, transparent); } .pt-dk .dat i { color: var(--vn-green); } .pt-dk .c { color: var(--color-fg-muted); text-align: right; }
+.pt-dk { list-style: none; margin: 0; padding: 0; } .pt-dk li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--color-border-line); font-size: 14px; } .pt-dk li:first-child { border-top: 0; } .pt-dk i { font-style: normal; font-size: 12px; font-weight: 700; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: var(--vn-red); background: color-mix(in srgb, currentColor 16%, transparent); } .pt-dk .dat i { color: var(--vn-green); } .pt-dk .c { color: var(--color-fg-muted); text-align: right; } .pt-dk .vua i { color: var(--color-fg-muted); } .kd-ba { display: flex; flex-wrap: wrap; gap: 6px; } .kd-t { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; } .kd-t th { font-weight: 500; color: var(--color-fg-muted); font-size: 13px; } .kd-t th, .kd-t td { text-align: right; padding: 7px 0 7px 8px; border-top: 1px solid var(--color-border-line); } .kd-t tr:first-child th { border-top: 0; } .kd-t th:first-child, .kd-t td:first-child { text-align: left; padding-left: 0; } .kd-o { display: grid; gap: 8px; } .kd-o p { margin: 0; } .mk-kl { margin: 0; font-size: 15px; line-height: 1.5; } .tin-l { list-style: none; margin: 0; padding: 0; } .tin-l li { padding: 9px 0; border-top: 1px solid var(--color-border-line); font-size: 14px; line-height: 1.45; } .tin-l li:first-child { border-top: 0; } .tin-l a { color: inherit; text-decoration: underline; text-decoration-color: var(--color-border-line); text-underline-offset: 3px; overflow-wrap: anywhere; } .tin-l small { display: block; color: var(--color-fg-muted); font-size: 13px; }
 .a-quote { min-height: 0; align-items: flex-start; } .a-quote-px .v { border-radius: 8px; } .td-sao[aria-pressed=true] { color: var(--vn-ref); } .tc-form input { border-radius: 12px; border-color: transparent; }
 /* theo dõi */
 .a-sec-hd { align-items: center; border-bottom: 0; padding-bottom: 0; } .td-them { display: flex; gap: 8px; } .td-them input { flex: 1; min-width: 0; box-sizing: border-box; font: inherit; font-size: 16px; min-height: 44px; padding: 0 14px; color: var(--color-fg); background: var(--color-panel); border: 1px solid transparent; border-radius: 12px; } .td-them input:focus { outline: 2px solid var(--chon); outline-offset: 0; } .td-them input:not(:placeholder-shown) { text-transform: uppercase; }
@@ -647,7 +647,12 @@ body { background: var(--color-bg); }
           </form>
       </div>
       <div class="a-prows a-box dash-skeleton" data-draw="pos" data-source="vi_the vi_the_pl"></div>
-      <p class="a-note">Dữ liệu bạn nhập chỉ lưu trong trình duyệt này. Riêng mã không có sẵn trên trang thì trình duyệt phải hỏi giá mã đó ở CafeF; không gửi khối lượng hay giá vốn. Đổi máy hoặc xoá dữ liệu duyệt web là mất, nên hãy <button type="button" class="st-link" id="sl-mo">sao lưu</button>.</p>
+      <p class="a-note">Dữ liệu bạn nhập chỉ lưu trong trình duyệt này. Riêng mã không có sẵn trên trang thì trình duyệt phải hỏi giá và kết quả kinh doanh mã đó ở CafeF, và khi bạn bấm xem tin thì CafeF biết mã bạn xem; không gửi khối lượng hay giá vốn. Đổi máy hoặc xoá dữ liệu duyệt web là mất, nên hãy <button type="button" class="st-link" id="sl-mo">sao lưu</button>.</p>
+    </section>
+    <section class="a-sec" id="thi-truong" hidden>
+      <div class="a-sec-hd"><h2>Nhận định thị trường</h2><span class="a-sec-meta" id="mk-luc"></span></div>
+      <div class="th-d"><p class="mk-kl" id="mk-kl"></p>
+        <details class="st-them" id="mk-ct"><summary>Vì sao</summary><ul class="pt-dk" id="mk-dk"></ul><p class="a-note" id="mk-ng"></p></details></div>
     </section>
     <section class="a-sec" id="tin-hieu" hidden>
       <div class="a-sec-hd"><h2>Phân tích mua/bán</h2><span class="a-sec-meta" id="th-luc"></span></div>
@@ -662,6 +667,7 @@ body { background: var(--color-bg); }
         <li>Lãi : rủi ro đã trừ phí mua 0,15% và phí + thuế bán 0,25%. “Không mua quá” là giá cao nhất còn đạt lãi : rủi ro 1,5 và còn trong vùng hỗ trợ.</li>
         <li>Rủi ro T+2: mua xong phải đến chiều T+2 mới bán được. Trang đếm trong khoảng 20 lượt 2 phiên gần nhất, bao nhiêu lần giá giảm sâu hơn khoảng cách tới cắt lỗ.</li>
         <li>Mục Bán gồm các mã đã đóng cửa dưới mức cắt lỗ tham khảo trong 5 phiên gần nhất và chưa hồi lên lại, hoặc đang thủng ngay trong phiên.</li>
+        <li>Kết quả kinh doanh được chấm riêng theo tối đa 5 tiêu chí: lợi nhuận 4 quý, lợi nhuận quý gần nhất, doanh thu 4 quý, ROE và nợ (ngân hàng, chứng khoán, bảo hiểm không chấm nợ). Mã đạt kỹ thuật mà kinh doanh yếu thì chỉ ghi “Cân nhắc”.</li>
         <li>Bộ lọc này chưa được kiểm tra lại trên dữ liệu cũ, chưa chứng minh là có lãi.</li>
       </ul></details>
     </section>
@@ -965,6 +971,7 @@ body { background: var(--color-bg); }
     clearTimeout(t);
   }
   window.phienMoi = () => phien;
+  window.chiSoMoi = () => chiSo;
   /* màu theo quy ước bảng giá: tím trần, xanh tăng, vàng tham chiếu, đỏ giảm, xanh lam sàn */
   window.mauGia = (ma, gia, p) => { const v = phien && phien.gia[ma]; if (v && gia === v[0] && v[0] !== v[1]) { if (gia >= v[2]) return 'm-tran'; if (gia <= v[3]) return 'm-san'; } return p == null || !Number.isFinite(p) ? 'a-neu' : p > 0 ? 'a-pos' : p < 0 ? 'a-neg' : 'a-ref'; };
   function veChiSo() {
@@ -1005,7 +1012,7 @@ body { background: var(--color-bg); }
   window.btSua = async (fn) => { const d = docSo(), r = fn(d); d.cap_nhat = new Date().toISOString(); ghiSo(d); return r; };
   window.btTheoDoi = () => (rieng.docs && rieng.docs.theo_doi) || null;
   window.btCoSan = () => (rieng.docs && rieng.docs.co_san) || {};
-  window.btSo = { doc: docSo, hopLe, thay: ghiSo, xoa() { try { localStorage.removeItem(KHO); localStorage.removeItem('stcp-ma-them'); } catch (e) { /* không có gì để xoá */ } napSo(); forget(); redraw(); } };
+  window.btSo = { doc: docSo, hopLe, thay: ghiSo, xoa() { try { localStorage.removeItem(KHO); localStorage.removeItem('stcp-ma-them'); localStorage.removeItem('stcp-kinh-doanh'); } catch (e) { /* không có gì để xoá */ } napSo(); forget(); redraw(); } };
   addEventListener('storage', (e) => { if (e.key === KHO || e.key === null) { napSo(); forget(); redraw(); } });
   window.btStart = () => {
     started = true; drawAll(); reload();
@@ -1018,6 +1025,7 @@ body { background: var(--color-bg); }
 })();
 </script>
 <script src="tinh-ma.js"></script>
+<script src="kinh-doanh.js"></script>
 <script>
 window.SAT_CAT_LO = 0.015; // cảnh báo "sát cắt lỗ" khi giá cách cắt lỗ dưới 1,5%
 
@@ -2484,6 +2492,62 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     })();
     return dang;
   }
+  /* ---------- Kết quả kinh doanh: mã có sẵn đọc kinh-doanh.json; mã tự thêm thì hỏi CafeF, cất 3 ngày trong trình duyệt ---------- */
+  let kdM = {}, kdLan = 0, kdXong = false; const KEY_KD = 'stcp-kinh-doanh', kdDang = new Set();
+  const kdOk = (k) => !!k && typeof k === 'object' && Array.isArray(k.q) && k.q.length > 0 && k.q.every((r) => Array.isArray(r) && /^Q[1-4]-\d{4}$/.test(r[0]) && r.slice(2).every((v) => v == null || Number.isFinite(v))) && Array.isArray(k.pe) && (k.t == null || Array.isArray(k.t)) && (k.kh == null || Array.isArray(k.kh));
+  const veLai = () => { kdLan++; nhoKd.clear(); dash.setParams({}); };
+  (async () => { try { const q = await fetch('kinh-doanh.json', { cache: 'no-cache' }); if (!q.ok) throw 0; const j = await q.json(); kdM = { ...Object.fromEntries(Object.entries(j.ma).filter(([, k]) => kdOk(k))), ...kdM }; } catch (e) { /* thiếu file thì chỉ mất phần kinh doanh */ } kdXong = true; veLai(); })();
+  async function kdThem(ma) {
+    if (kdM[ma] || kdDang.has(ma)) return; let L = {}; try { L = JSON.parse(localStorage.getItem(KEY_KD) || '{}') || {}; } catch (e) { L = {}; }
+    const nay = todayStr(); if (kdOk(L[ma]) && Date.parse(nay) - Date.parse(L[ma].x) < 3 * 864e5) { kdM[ma] = L[ma]; veLai(); return; }
+    kdDang.add(ma);
+    try {
+      const d = '&EndDate=4-' + nay.slice(0, 4) + '&ReportType=Q&Sort=DESC', V = ['FinanceReport.ashx?Type=1&Symbol=' + ma + '&TotalRow=9' + d, 'FinanceReport.ashx?Type=2&Symbol=' + ma + '&TotalRow=1' + d, 'ChiSoTaiChinh.ashx?Symbol=' + ma, 'GetDataChiSoTaiChinh.ashx?Symbol=' + ma + '&TotalRow=5&EndDate=' + nay.slice(0, 4) + '&ReportType=Q&Sort=DESC', 'KeHoachKinhDoanh.ashx?Symbol=' + ma], R = [], viec = [0, 1, 2, 3, 4], tho = async () => { while (viec.length) { const i = viec.shift(); R[i] = await window.cfHoi(V[i]); } };
+      await Promise.all([tho(), tho()]); const k = window.gonKD(...R, nay); kdM[ma] = kdOk(k) ? k : null;
+      if (kdM[ma]) try { localStorage.setItem(KEY_KD, JSON.stringify(Object.fromEntries(Object.entries({ ...L, [ma]: k }).slice(-30)))); } catch (e) { /* không cất được thì lần sau tải lại */ }
+    } catch (e) { kdM[ma] = undefined; hongKd.set(ma, Date.now()); }
+    kdDang.delete(ma); veLai();
+  }
+  const hongKd = new Map(), nhoKd = new Map();
+  /* điểm kinh doanh của một mã theo giá đang hiện; null là chưa có */
+  function kd(x) {
+    const g = giaMoi(x), gia = g ? g.gia : x.gia, n = nhoKd.get(x.ma); if (n && n[0] === gia && n[1] === x) return n[2];
+    let v = null; try { v = window.chamKD(kdM[x.ma], x, gia, todayStr()); } catch (e) { v = null; } nhoKd.set(x.ma, [gia, x, v]); return v;
+  }
+  dash.onData(() => { if (kho && kdXong) kho.ma.forEach((x) => { if (x.them && kdM[x.ma] === undefined && !(Date.now() - hongKd.get(x.ma) < 3e5)) kdThem(x.ma); }); });
+  const dongDk = ([t, d, c]) => { const l = el('li', d > 0 ? 'dat' : d < 0 ? null : 'vua'); l.append(el('i', null, d > 0 ? '✓' : d < 0 ? '✕' : '–'), el('span', null, t), el('span', 'c', c)); l.firstChild.setAttribute('aria-label', d > 0 ? 'Tốt' : d < 0 ? 'Xấu' : 'Bình thường'); return l; };
+  const tt1 = () => { try { return kho ? window.thiTruong(kho, window.chiSoMoi()) : null; } catch (e) { return null; } };
+  function veTT1() {
+    const m = tt1(), o = $('thi-truong'); o.hidden = !m; if (!m) return; const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + (Math.round(Math.abs(v) * 1000) / 10).toLocaleString('vi-VN') + '%', k = JSON.stringify(m); if (o.dataset.k === k) return; o.dataset.k = k;
+    $('mk-luc').textContent = m.song ? 'tạm tính trong phiên' : 'phiên ' + dm(kho.vni.ngay);
+    $('mk-kl').replaceChildren(el('b', m.mau, 'Thị trường ' + m.nhan + '.'), txt(' VN-Index ' + m.gia.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' (' + sg(m.p) + '), 20 phiên ' + sg(m.p20) + (m.hom ? ', ' + m.hom[0] + ' mã tăng, ' + m.hom[1] + ' mã giảm' : '') + '. ' + m.cau));
+    $('mk-dk').replaceChildren(...m.dk.map(dongDk)); const n = m.nganh.length, ds = (l) => l.map(([t, v]) => t + ' ' + sg(v)).join('; ');
+    $('mk-ng').textContent = 'Xu hướng VN-Index được tính gấp đôi khi chấm. ' + (n >= 6 ? 'Nhóm mạnh nhất 20 phiên: ' + ds(m.nganh.slice(0, 3)) + '. Yếu nhất: ' + ds(m.nganh.slice(-3).reverse()) + '. Tính trên các mã có sẵn của trang.' : '');
+  }
+  dash.onData(veTT1);
+  function theKD(x) {
+    const o = el('section', 'kd-o'), k = kd(x), hd = el('h3', null, 'Kết quả kinh doanh'); o.append(hd);
+    if (!k) { o.append(el('p', 'tc-canh', !kdXong || kdDang.has(x.ma) ? 'Đang lấy kết quả kinh doanh…' : 'Chưa có số liệu kinh doanh của ' + x.ma + '. Phân tích bên trên chỉ dựa vào giá.')); return o; }
+    const c = el('p'); c.append(el('b', k.mau, k.loai ? 'Kinh doanh ' + k.nhan : k.nhan[0].toUpperCase() + k.nhan.slice(1)), txt(k.loai ? ', theo báo cáo tới quý ' + k.quy + '.' : ': mới có tới quý ' + k.quy + ' hoặc khuyết quý, nên trang không chấm.')); o.append(c);
+    const u = el('ul', 'pt-dk'); u.append(...k.dk.map(dongDk)); o.append(u);
+    if (k.dat) o.append(el('p', 'tc-ten', 'Sau ' + k.dat[2] + ' quý năm ' + k.dat[0] + ' đạt ' + Math.round(k.dat[1] * 100) + '% kế hoạch lợi nhuận ' + k.dat[4] + ' cả năm (' + k.dat[3].toLocaleString('vi-VN') + ' tỷ đ).'));
+    const t = el('table', 'kd-t'), dg = (l, th) => { const h = el('tr'); h.append(...l.map((v, i) => { const e = el(th ? 'th' : 'td', Array.isArray(v) ? (v[0] > 0 ? 'a-pos' : v[0] < 0 ? 'a-neg' : 'a-neu') : null, Array.isArray(v) ? v[1] : v); if (th) e.scope = 'col'; return e; })); return h; };
+    t.append(dg(['Quý', 'Doanh thu', 'Lợi nhuận', 'So cùng kỳ'], true), ...k.bang.map((l) => dg(l))); const d = el('details', 'st-them'); d.append(el('summary', null, 'Số từng quý (tỷ đ)'), t, el('p', 'a-note', 'Lợi nhuận sau thuế của cổ đông công ty mẹ, nguồn CafeF. Quý ghi theo năm tài chính của công ty. Lãi bất thường chưa được tách riêng.')); if (moKd) d.open = true; d.addEventListener('toggle', () => { moKd = d.open; }); o.append(d);
+    return o;
+  }
+  let moKd = false;
+  /* tin và báo cáo của công ty chứng khoán: chỉ hỏi CafeF khi người xem bấm */
+  const tinM = new Map();
+  function theTin(x) {
+    const o = el('section', 'kd-o'), ds = tinM.get(x.ma); o.append(el('h3', null, 'Tin và báo cáo phân tích'));
+    if (!ds || ds === 'hong') { const b = el('button', 'bt-btn', 'Xem tin về ' + x.ma); b.type = 'button'; b.onclick = async () => { b.disabled = true; b.textContent = 'Đang tải…'; await layTin(x.ma); if (chon === x.ma) ve(); }; const w = el('div', 'tc-chips'); w.append(b); o.append(w, el('p', 'a-note', ds ? 'Chưa tải được tin. Thử lại sau ít phút.' : 'Lấy từ CafeF khi bạn bấm.')); return o; }
+    const danh = (t, l, trong) => { const u = el('ul', 'tin-l'); u.append(...l.map((n) => { const li = el('li'), a = el('a', null, n.t); a.href = n.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(a, el('small', null, n.g)); return li; })); o.append(el('p', 'pt-k', t), l.length ? u : el('p', 'tc-ten', trong)); };
+    danh('Báo cáo của công ty chứng khoán', ds.bc, 'Chưa có báo cáo.'); danh('Tin mới', ds.tin, 'Chưa có tin.'); o.append(el('p', 'a-note', 'Tiêu đề và khuyến nghị là của nguồn đăng, không phải của trang này và không tính vào điểm.')); return o;
+  }
+  async function layTin(ma) {
+    const ngay = (d) => { const m = /\/Date\((\d+)\)\//.exec(d || ''); return m ? new Date(+m[1] + 252e5).toISOString().slice(0, 10) : ''; }, nd = (d) => (d ? d.slice(8) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''), sach = (l, goc, them) => ((l && l.Data) || []).filter((n) => n && typeof n.Title === 'string' && n.Title.trim() && /^\/[^/\\]/.test(n.LinkDetail || '')).map((n) => ({ t: n.Title.trim().slice(0, 220), u: goc + n.LinkDetail.split('?')[0], g: [nd(ngay(n.DeployDate || n.DateDeploy)), them(n)].filter(Boolean).join(' · ') })).slice(0, 5);
+    try { const [a, b] = await Promise.all([window.cfHoi('News.ashx?Symbol=' + ma + '&NewsType=0&PageIndex=1&PageSize=5'), window.cfHoi('BaoCaoPhanTich.ashx?Symbol=' + ma + '&PageIndex=1&PageSize=5')]); tinM.set(ma, { tin: sach(a, 'https://cafef.vn', () => 'CafeF'), bc: sach(b, 'https://cafef.vn/du-lieu', (n) => String(n.ResourceCode || n.ResourceName || '').slice(0, 60)) }); } catch (e) { tinM.set(ma, 'hong'); }
+  }
   const la30 = (x) => (kho.vn30 || []).includes(x.ma);
   const chip = (x) => { const b = el('button', null, x.ma); b.type = 'button'; b.title = x.gon; b.onclick = () => { o.value = x.ma; xem(x.ma, true); }; return b; };
   function dungNhom() {
@@ -2533,7 +2597,7 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     if (x.chu) the.append(el('p', 'tc-ten', x.chu));
     if (x.san === 'UPCoM') the.append(el('p', 'tc-ten', 'Trong phiên, % thay đổi so với giá tham chiếu. Sau giờ đóng cửa, trang so với giá đóng cửa phiên trước nên có thể khác bảng giá UPCoM.'));
     if (x.gt20 < 2) the.append(el('p', 'tc-canh a-warn', 'Thanh khoản thấp: giá trị giao dịch trung bình ' + df.format(x.gt20) + ' tỷ đ/phiên. Có thể khó bán khi cần, và các mốc giá dưới đây kém tin cậy.'));
-    the.append(thePhanTich(x, gia, giu));
+    the.append(thePhanTich(x, gia, giu), theKD(x));
     const khu = el('div', 'a-seg'); khu.setAttribute('role', 'radiogroup'); khu.setAttribute('aria-label', 'Khung thời gian'); seg(khu, KH.map((k) => [k[0], k[0]]), kh, (v) => { kh = v; ve(); const f = kq.querySelector('[aria-checked=true]'); if (f) f.focus(); });
     const ct = el('div', 'a-chart'), wrap = el('div'); wrap.append(khu, ct, el('p', 'a-cap', 'Đường: giá đóng cửa. Chấm rỗng: giá trong phiên. Dải xanh: vùng hỗ trợ. Vạch đứt: chốt lời 1 (CL1) và cắt lỗ tham khảo.')); the.append(wrap);
     const hai = el('div', 'tc-hai'), a = el('div'), b = el('div');
@@ -2542,8 +2606,11 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     ol.append(...lv.sort((m, n) => n[1] - m[1]).map(([k, v, c, cls, now]) => { const li = el('li', now ? 'now' : null), sw = el('span', 'sw'); sw.style.background = c; li.append(sw, el('span', 'k', k), el('span', 'v a-num ' + (cls || ''), fmt(v)), el('span', 'd a-num', now ? 'hiện tại' : pct(v / gia - 1))); return li; }));
     b.append(el('h3', null, 'Các mốc giá'), ol); hai.append(a, b); the.append(hai);
     const dgD = dash.data('danh_muc'), dg = dgD.status === 'ok' ? dgD.data.find((r) => r.ma === x.ma) : null;
-    const dgp = el('div'); dgp.append(el('h3', null, 'Định giá'), el('p', 'tc-canh', dg && dg.gia_tri_hop_ly ? 'Giá trị hợp lý đã tính: ' + fmt(dg.gia_tri_hop_ly) + ' đ (' + pct(dg.gia_tri_hop_ly / gia - 1) + ' so với giá hiện tại). Xem thêm ở tab Theo dõi.' : 'Chưa có định giá. Phần trên chỉ là phân tích kỹ thuật, chưa xét kết quả kinh doanh.'));
-    the.append(dgp, el('p', 'a-note', 'Các mức giá tính từ phiên ' + dm(x.ngay) + ' bằng công thức cố định. Chỉ để tham khảo, không phải khuyến nghị đầu tư.'));
+    const dgp = el('div'), D = kd(x), s1 = (v) => (Math.round(v * 10) / 10).toLocaleString('vi-VN'), cd = []; dgp.append(el('h3', null, 'Định giá'));
+    if (D && (D.pe != null || D.pb != null || D.lo)) cd.push((D.pe != null ? 'P/E ' + s1(D.pe) + ' lần' + (D.giua != null ? ', ' + D.dg + (D.dg === 'ngang' ? ' với' : '') + ' mức giữa ' + s1(D.giua) + ' của ' + D.nam + ' năm trước' : '') : D.lo ? 'Công ty đang lỗ nên không tính P/E' : 'Chưa có P/E') + (D.pb != null ? '; P/B ' + s1(D.pb) + ' lần' : '') + '.' + (D.dg === 'thấp hơn' ? ' P/E thấp chưa chắc là rẻ: lợi nhuận có thể đang ở đỉnh hoặc có lãi bất thường.' : D.dg === 'cao hơn' ? ' Giá đang kỳ vọng nhiều vào tăng trưởng, hoặc lợi nhuận đang giảm.' : ''));
+    if (dg && dg.gia_tri_hop_ly) cd.push('Giá trị hợp lý đã tính: ' + fmt(dg.gia_tri_hop_ly) + ' đ (' + pct(dg.gia_tri_hop_ly / gia - 1) + ' so với giá hiện tại). Xem thêm ở tab Theo dõi.');
+    dgp.append(...(cd.length ? cd : ['Chưa đủ số liệu để định giá.']).map((c) => el('p', 'tc-canh', c)));
+    the.append(dgp, theTin(x), el('p', 'a-note', 'Các mức giá tính từ phiên ' + dm(x.ngay) + ' bằng công thức cố định. Chỉ để tham khảo, không phải khuyến nghị đầu tư.'));
     const nut = el('div', 'tc-chips'); nut.append(nutGpt(x.ma)); the.append(nut);
     kq.replaceChildren(the); kq.hidden = false; ctB = ct; veTT();
     veGia(ct, { ma: x.ma, rows: rows.slice(-KH.find((q) => q[0] === kh)[1]), last, g, zone, gia, lv: [...(giu ? [{ v: giu.gia_von, c: 'var(--vn-ref)', line: true, s: 'Vốn' }] : []), { v: T, c: 'var(--color-ok)', line: true, s: 'CL1' }, { v: S, c: 'var(--color-bad)', line: true, s: 'Cắt lỗ' }] });
@@ -2637,11 +2704,12 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
   function klMua(x) {
     const t = tinHieu(), v = t && t.m.get(x.ma); if (!v) return null;
     if (v.dc) return { nhan: 'Tạm không đánh giá.', mau: 'a-warn', cau: 'Hôm nay giá tham chiếu được điều chỉnh, các mức giá cũ không còn đúng. Trang tính lại sau giờ đóng cửa.' };
-    if (v.loai === 'dat') return { nhan: 'Có thể mua.', mau: 'a-pos', cau: keHoach(v.gd) };
-    if (v.loai === 'cho') return { nhan: 'Chờ giá về.', mau: 'a-warn', cau: keHoach(v.gd, true) };
+    const D = kd(x), K = D && D.loai;
+    if (v.loai === 'dat') return K === 'yeu' ? { nhan: 'Cân nhắc.', mau: 'a-warn', cau: 'Kỹ thuật đạt nhưng kết quả kinh doanh yếu, nếu mua chỉ nên ngắn hạn. ' + keHoach(v.gd) } : { nhan: 'Có thể mua.', mau: 'a-pos', cau: keHoach(v.gd) + (K === 'tot' ? ' Kết quả kinh doanh tốt.' : '') };
+    if (v.loai === 'cho') return { nhan: 'Chờ giá về.', mau: 'a-warn', cau: keHoach(v.gd, true) + (K === 'yeu' ? ' Kết quả kinh doanh yếu, nên cân nhắc kỹ.' : K === 'tot' ? ' Kết quả kinh doanh tốt.' : '') };
     if (v.loai === 'thung') return { nhan: 'Không mua.', mau: 'a-neg', cau: 'Giá đã thủng mức cắt lỗ tham khảo ' + fmt(mucThung(x)) + ' và chưa hồi lên lại.' };
     const thieu = (dieuKien(x) || []).filter((d) => !d[1]).length;
-    return { nhan: 'Chưa nên mua.', mau: 'a-neu', cau: 'Còn thiếu ' + thieu + ' trong 5 điều kiện.' + (v.gd.mua > v.gd.cat_lo ? ' Khi đủ điều kiện: mua quanh ' + fmt(v.gd.mua) + ', cắt lỗ ' + fmt(v.gd.cat_lo) + ', chốt lời ' + fmt(v.gd.chot) + '.' : '') };
+    return { nhan: 'Chưa nên mua.', mau: 'a-neu', cau: 'Còn thiếu ' + thieu + ' trong 5 điều kiện.' + (v.gd.mua > v.gd.cat_lo ? ' Khi đủ điều kiện: mua quanh ' + fmt(v.gd.mua) + ', cắt lỗ ' + fmt(v.gd.cat_lo) + ', chốt lời ' + fmt(v.gd.chot) + '.' : '') + (K === 'tot' ? ' Kinh doanh tốt, đáng theo dõi.' : K === 'yeu' ? ' Kết quả kinh doanh cũng đang yếu.' : '') };
   }
   function klGiu(x, gia, p) {
     const t = tinHieu(), v = t && t.m.get(x.ma); if (!v || gia == null) return null;
@@ -2650,14 +2718,15 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     if (gia <= S || (!rieng && v.loai === 'thung')) return { nhan: 'Bán.', mau: 'a-neg', cau: 'Giá đã thủng cắt lỗ' + (gia <= S ? ' ' + fmt(S) : ' tham khảo ' + fmt(mucThung(x)) + ' và chưa hồi lên lại') + '. Giá đặt bán ' + fmt(gia) + '.' + san };
     if (gia >= T) return { nhan: 'Chốt lời.', mau: 'a-pos', cau: 'Giá đã tới ' + fmt(T) + '. Có thể bán một phần, giá đặt bán ' + fmt(gia) + '.' };
     if (gia <= S * 1.03) return { nhan: 'Theo dõi sát.', mau: 'a-warn', cau: 'Còn cách cắt lỗ ' + so1((1 - S / gia) * 100) + '%. Bán nếu giá xuống ' + fmt(S) + '.' + (v.loai === 'thung' ? ' Kỹ thuật đã thủng mức cắt lỗ tham khảo.' : '') };
-    return { nhan: 'Giữ.', mau: 'a-pos', cau: 'Bán nếu giá xuống ' + fmt(S) + ', chốt lời khi lên ' + fmt(T) + '.' + (v.loai === 'thung' ? ' Lưu ý: kỹ thuật đã thủng mức cắt lỗ tham khảo.' : '') };
+    return { nhan: 'Giữ.', mau: 'a-pos', cau: 'Bán nếu giá xuống ' + fmt(S) + ', chốt lời khi lên ' + fmt(T) + '.' + (v.loai === 'thung' ? ' Lưu ý: kỹ thuật đã thủng mức cắt lỗ tham khảo.' : '') + ((kd(x) || {}).loai === 'yeu' ? ' Kết quả kinh doanh yếu, không nên mua thêm.' : '') };
   }
   window.tcGiu = (p, gia) => { const x = kho && kho.m.get(p.ma); return x ? klGiu(x, gia, p) : null; };
   function thePhanTich(x, gia, giu) {
     const o = el('section', 'pt'), dk = dieuKien(x), m = klMua(x), g = klGiu(x, gia, giu), hai = el('div', 'pt-hai');
     if (!m) return el('p', 'tc-canh', 'Chưa tải được số liệu để phân tích mua/bán.');
+    const M = tt1(), D = kd(x), ba = el('div', 'kd-ba'); ba.append(...(M ? [el('span', 'a-pill ' + M.mau, 'Thị trường: ' + M.nhan)] : []), ...(D ? [el('span', 'a-pill ' + D.mau, 'Kinh doanh: ' + D.nhan)] : []));
     const o1 = (t, k) => { const d = el('div', 'pt-o'); d.append(el('span', 'pt-k', t), el('b', 'pt-n ' + k.mau, k.nhan.replace('.', '')), el('p', null, k.cau)); return d; };
-    hai.append(...(giu ? [o1('Bạn đang giữ', g), o1('Nếu muốn mua thêm', m)] : [o1('Nếu chưa có', m), o1('Nếu đang giữ', g)])); o.append(el('h3', null, 'Phân tích mua/bán'), hai);
+    hai.append(...(giu ? [o1('Bạn đang giữ', g), o1('Nếu muốn mua thêm', m)] : [o1('Nếu chưa có', m), o1('Nếu đang giữ', g)])); o.append(el('h3', null, 'Phân tích mua/bán'), ...(ba.childNodes.length ? [ba] : []), hai);
     if (dk) { const u = el('ul', 'pt-dk'); u.append(...dk.map(([t, ok, c]) => { const l = el('li', ok ? 'dat' : null); l.append(el('i', null, ok ? '✓' : '✕'), el('span', null, t), el('span', 'c', c)); l.firstChild.setAttribute('aria-label', ok ? 'Đạt' : 'Chưa đạt'); return l; })); o.append(el('p', 'pt-k', 'Điều kiện mua: đạt ' + dk.filter((d) => d[1]).length + '/5'), u); }
     return o;
   }
@@ -2671,12 +2740,12 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
   function dongTin(x, t, giu, cau, moi) {
     const v = t.m.get(x.ma), g = giaMoi(x), gia = g ? g.gia : x.gia, p = g ? g.pct : x.pct_1d, m = mauGia(x.ma, gia, p), b = el('button', 'th-l' + (giu.includes(x.ma) ? ' th-giu' : '')), a = el('span', 'th-m');
     b.type = 'button'; b.title = x.gon; b.onclick = () => window.tcMo(x.ma);
-    a.append(el('b', null, x.ma), nhay(el('span', 'a-num ' + m, fmt(gia)), 'th' + x.ma, gia), el('span', 'the-p ' + m, pct(p)), ...(giu.includes(x.ma) ? [el('span', 'a-pill a-neu', 'đang giữ')] : []), ...(v.moi && moi ? [el('span', 'a-pill ' + v.mau, 'mới')] : []));
+    a.append(el('b', null, x.ma), nhay(el('span', 'a-num ' + m, fmt(gia)), 'th' + x.ma, gia), el('span', 'the-p ' + m, pct(p)), ...(giu.includes(x.ma) ? [el('span', 'a-pill a-neu', 'đang giữ')] : []), ...(v.moi && moi ? [el('span', 'a-pill ' + v.mau, 'mới')] : []), ...((D) => (D && (D.loai === 'tot' || D.loai === 'yeu') ? [el('span', 'a-pill ' + D.mau, 'kinh doanh ' + D.nhan)] : []))(kd(x)));
     b.append(a, el('span', 'th-g', cau)); return b;
   }
   function veTin() {
     const t = tinHieu(); $('tin-hieu').hidden = !t; if (!t) return;
-    const giu = maGiu(), Q = quanTam(), xet = tatCa ? kho.ma : kho.ma.filter((x) => Q.has(x.ma)), khoa = [kho.cap_nhat, kho.lan, giu.join(), tatCa, kho.ma.length, [...Q].join(), t.tt, thChon, JSON.stringify(moHet)].join('|');
+    const giu = maGiu(), Q = quanTam(), xet = tatCa ? kho.ma : kho.ma.filter((x) => Q.has(x.ma)), khoa = [kho.cap_nhat, kho.lan, kdLan, giu.join(), tatCa, kho.ma.length, [...Q].join(), t.tt, thChon, JSON.stringify(moHet)].join('|');
     if ($('th-o').dataset.k === khoa) return; $('th-o').dataset.k = khoa; $('th-o').classList.toggle('doi', $('th-o').dataset.loai !== thChon); $('th-o').dataset.loai = thChon;
     const nhom = Object.fromEntries(NH.map(([l]) => [l, xet.filter((x) => t.m.get(x.ma).loai === l).sort((a, b) => giu.includes(b.ma) - giu.includes(a.ma) || t.m.get(b.ma).moi - t.m.get(a.ma).moi || b.gt20 - a.gt20)]));
     const i = NH.findIndex((n) => n[0] === thChon); $('th-seg').style.setProperty('--i', i);
@@ -2721,7 +2790,7 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
   });
   function veTd() {
     if (!kho || $('theo-doi').hidden) return; const t = tinHieu(), l = dsTd();
-    const khoa = [...(suaTd ? [] : [kho.cap_nhat, kho.lan]), kho.ma.length, l.join(), suaTd, xepTd, t ? t.tt : ''].join('|'); if ($('td-ds').dataset.k === khoa) return; $('td-ds').dataset.k = khoa;
+    const khoa = [...(suaTd ? [] : [kho.cap_nhat, kho.lan, kdLan]), kho.ma.length, l.join(), suaTd, xepTd, t ? t.tt : ''].join('|'); if ($('td-ds').dataset.k === khoa) return; $('td-ds').dataset.k = khoa;
     $('td-sua').textContent = suaTd ? 'Xong' : 'Sửa'; $('td-sua').setAttribute('aria-pressed', suaTd ? 'true' : 'false'); $('td-sua').hidden = !l.length;
     $('td-xep').hidden = suaTd || l.length < 2; [...$('td-xep').children].forEach((b) => b.setAttribute('aria-checked', b.dataset.k === xepTd ? 'true' : 'false'));
     const L = l.map((m) => { const x = kho.m.get(m); if (!x) return { ma: m }; const g = giaMoi(x); return { ma: m, x, gia: g ? g.gia : x.gia, p: g ? g.pct : x.pct_1d }; });
@@ -2759,6 +2828,7 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     const n = gon ? 10 : 20, g = giaMoi(x), L = [x.ten + ' (' + x.san + ')', 'Giá đóng cửa (đ) theo phiên: ' + x.c.slice(-n).map((v, i) => { const d = x.d.slice(-n)[i]; return (gon ? dm(d) : d) + ' ' + v; }).join('; '),
       `Phiên ${x.ngay}: nhận định kỹ thuật ${x.nhan_dinh}, điểm ${x.diem_tin_hieu}, RSI ${x.rsi14}, vùng hỗ trợ ${x.vung_mua_tu} – ${x.vung_mua_den}, kháng cự ${x.khang_cu_1}, cắt lỗ tham khảo ${x.cat_lo_vung_mua}, chốt lời ${x.muc_tieu_1} / ${x.muc_tieu_2}`, `Giá trị giao dịch trung bình 20 phiên: ${x.gt20} tỷ đ`];
     if (g) L.push(`Giá mới nhất ${g.gia} đ lúc ${g.gio} ngày ${g.ngay}`);
+    const D = kd(x), M = tt1(); if (D) L.push('Kết quả kinh doanh tới quý ' + D.quy + ' (chấm: ' + D.nhan + '): ' + D.dk.map((d) => d[0] + ' ' + d[2]).join('; ') + (D.pe != null ? '; P/E ' + D.pe.toFixed(1) : '') + (D.pb != null ? '; P/B ' + D.pb.toFixed(2) : '')); if (M) L.push('Thị trường chung: ' + M.nhan + '; ' + M.dk.map((d) => d[0] + ' ' + d[2]).join('; '));
     if (x.chu) L.push('Ghi chú: ' + x.chu);
     return L.join('\n');
   };

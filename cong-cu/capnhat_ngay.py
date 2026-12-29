@@ -102,7 +102,9 @@ def main():
     for o in out:
         if o['ma'] in C_MA and set(o)-kh!=set(C_MA[o['ma']])-kh: dung('cấu trúc đổi ở '+o['ma'])
         if len(o['c'])!=len(o.get('d',chung)): dung('số phiên lệch ở '+o['ma'])
-    res={'vn30':sorted(vn30),'d':chung,'cap_nhat':nay+' 15:00' if dong else luc,'ma':out}
+    q=N.indicators(vni.copy()); z=q.iloc[-1]; c=q['close']; tl=lambda n:round(float(c.iloc[-1]/c.iloc[-1-n]-1),5)  # số VN-Index cho mục Nhận định thị trường
+    vn={'ngay':z['date'].strftime('%Y-%m-%d'),'gia':round(float(z['close']),2),'p1':tl(1),'p5':tl(5),'p20':tl(20),**{k:round(float(z[k]),2) for k in ('ma20','ma50','ma200')},'rsi':round(float(z['rsi']),1),'kl':round(float(z['volume']/z['vol20']),2)}
+    res={'vni':vn,'vn30':sorted(vn30),'d':chung,'cap_nhat':nay+' 15:00' if dong else luc,'ma':out}
     # bảng giá
     M={o['ma']:o for o in out}; L=dict(C_SL); g0=C_SL['bang/gia_moi']['values']; gv=[g0[0]]
     for r in g0[1:]:
