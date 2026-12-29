@@ -41,7 +41,8 @@
     const diem = dk.reduce((a, d) => a + d[1], dk[0][1]), loai = diem >= 2 && gia > v.ma50 ? 'tot' : diem <= -2 ? 'yeu' : 'vua', G = new Map(); X.forEach((x) => { if (x.pct_20d != null) G.set(x.nhom, (G.get(x.nhom) || []).concat((1 + x.pct_20d) * (giaX(x) / x.gia) - 1)); });
     const nganh = [...G].filter((q) => q[1].length >= 3).map(([t, l]) => [t, l.reduce((a, b) => a + b, 0) / l.length]).sort((a, b) => b[1] - a[1]);
     return { loai, nhan: { tot: 'thuận lợi', vua: 'trung tính', yeu: 'chưa thuận lợi' }[loai], mau: { tot: 'a-pos', vua: 'a-neu', yeu: 'a-neg' }[loai], gia, p, dk, diem, nganh, song: !!song, p20: (1 + v.p20) * (gia / v.gia) - 1, rsi: v.rsi, hom: song && s[3] + s[4] > 0 ? [s[3], s[4]] : null,
-      cau: { tot: 'Dòng tiền đang ủng hộ. Có thể tìm mua mã đủ điều kiện, vẫn giữ đúng mức cắt lỗ.', vua: 'Thị trường chưa rõ hướng. Chỉ chọn mã đủ điều kiện, tránh mua đuổi.', yeu: 'Ưu tiên giữ an toàn: hạn chế mua mới, giữ đúng mức cắt lỗ.' }[loai] + (v.rsi < 30 ? ' RSI VN-Index ' + Math.round(v.rsi) + ' là vùng quá bán, có thể hồi kỹ thuật nhưng chưa chắc đổi xu hướng.' : v.rsi > 70 ? ' RSI VN-Index ' + Math.round(v.rsi) + ' là vùng quá mua, dễ điều chỉnh.' : '') };
+      cau: { tot: 'Dòng tiền đang ủng hộ. Có thể tìm mua mã đủ điều kiện, vẫn giữ đúng mức cắt lỗ.', vua: 'Thị trường chưa rõ hướng. Chỉ chọn mã đủ điều kiện, tránh mua đuổi.', yeu: 'Hạn chế mua mới, giữ đúng mức cắt lỗ.' }[loai],
+      cauRsi: v.rsi < 30 ? 'RSI VN-Index ' + Math.round(v.rsi) + ': quá bán, có thể hồi nhưng chưa chắc đổi xu hướng. ' : v.rsi > 70 ? 'RSI VN-Index ' + Math.round(v.rsi) + ': quá mua, dễ điều chỉnh. ' : '' };
   }
   g.gonKD = gonKD; g.chamKD = chamKD; g.thiTruong = thiTruong;
 })(typeof window === 'undefined' ? globalThis : window);

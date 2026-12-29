@@ -195,7 +195,7 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
 .a-sw-dash { background: none !important; border-top: 2px dashed; height: 0; }
 .a-bars { position: relative; min-height: 12rem; }
 .a-bars svg { display: block; width: 100%; }
-.a-foot { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; padding-top: var(--cds-pad-sm); border-top: 1px solid var(--color-border-line); line-height: 1.5; }
+.a-foot { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; padding-top: var(--cds-pad-sm); border-top: 1px solid var(--color-border-line); line-height: 1.5; } .a-foot p { margin: 0; } .ly { display: grid; gap: 6px; font-size: 14px; } .ly h3 { margin: 10px 0 0; font-size: 14px; color: var(--color-fg); } .ly ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; max-width: 75ch; }
 [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
 /* ---------- UX: tín hiệu không chỉ dựa vào màu, ưu tiên rủi ro, dễ dùng trên điện thoại ---------- */
 .a-chg.a-pos::before { content: "▲\00a0"; font-size: .7em; vertical-align: .1em; }
@@ -404,7 +404,7 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
 .st-hoi { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; } .st-hoi .a-fld { width: 9rem; }
 .st-ai { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; } .st-ai li { display: inline-flex; align-items: center; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-bg); }
 .st-ai a { color: var(--color-fg); font-weight: 600; font-size: 14px; text-decoration: none; padding: 0 14px; min-height: 40px; display: inline-flex; align-items: center; } .st-ai li:hover { border-color: var(--color-fg-muted); } .st-ai .a-x { margin: 0 4px 0 -8px; }
-.st-them > summary { cursor: pointer; color: var(--color-fg-muted); font-size: 14px; min-height: 36px; display: flex; align-items: center; width: fit-content; }
+.st-them > summary { cursor: pointer; color: var(--color-fg-muted); font-size: 14px; min-height: 36px; display: flex; align-items: center; width: fit-content; } .st-them > summary { list-style: none; gap: 8px; font-weight: 500; } .st-them > summary::-webkit-details-marker { display: none; } .st-them > summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: translateY(-2px) rotate(45deg); transition: transform .25s; } .st-them[open] > summary::after { transform: translateY(2px) rotate(225deg); }
 .st-them-o { display: grid; grid-template-columns: 10rem minmax(0, 1fr) auto; gap: 8px; align-items: end; }
 .a textarea { font: inherit; font-size: 14px; width: 100%; min-width: 0; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 8px; padding: 10px; resize: vertical; overflow-wrap: anywhere; }
 .a textarea:focus-visible, .st-ai a:focus-visible, .st-link:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
@@ -586,18 +586,16 @@ body { background: var(--color-bg); }
         <button type="button" class="bt-btn" data-mo="o-tien" aria-expanded="false" aria-controls="o-tien"><span class="vong"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v11H4zM4 11h16M15 15h2"/></svg></span>Tiền mặt</button>
       </div>
       <div class="dm-o" id="them-ts" hidden>
-        <p class="a-note">Dành cho cổ phiếu bạn đã mua từ trước, không cần ngày khớp. Giá vốn là giá mua trung bình.</p>
         <form id="ts-form" class="tc-form ts-form" novalidate autocomplete="off" aria-label="Thêm cổ phiếu đang có">
         <label class="a-fld"><span>Mã CK</span><input type="text" id="ts-ma" list="tc-ds" maxlength="6" placeholder="BCM" spellcheck="false" autocapitalize="characters"></label>
         <label class="a-fld"><span>Khối lượng</span><input type="text" id="ts-sl" inputmode="numeric" maxlength="15" placeholder="100"></label>
-        <label class="a-fld"><span>Giá vốn (đ)</span><input type="text" id="ts-gia" inputmode="decimal" maxlength="15" placeholder="26.650"></label>
+        <label class="a-fld"><span>Giá mua trung bình (đ)</span><input type="text" id="ts-gia" inputmode="decimal" maxlength="15" placeholder="26.650"></label>
         <button type="submit" class="bt-btn pri" id="ts-gui">Thêm vào danh mục</button>
       </form>
         <p class="a-entry-prev" id="ts-prev"></p>
         <p class="a-entry-msg" id="ts-msg" role="status" aria-live="polite"></p>
       </div>
       <div class="dm-o" id="o-lenh" hidden>
-        <p class="a-note">Dành cho lệnh vừa khớp. Giá vốn bình quân, phí và thuế được tính tự động.</p>
         <form class="a-entry" id="nhap-lenh" novalidate autocomplete="off" aria-label="Nhập lệnh đã khớp">
           <div class="a-entry-grid">
             <label class="a-fld"><span>Ngày khớp</span><input type="date" id="nl-ngay" required></label>
@@ -622,7 +620,6 @@ body { background: var(--color-bg); }
         </form>
       </div>
       <div class="dm-o bt-muc" id="bt-muc" hidden>
-        <p class="a-note">Đặt mức giá để trang cảnh báo khi giá chạm. Trang không tự bán.</p>
         <form class="a-entry" id="mc-form" novalidate autocomplete="off" aria-label="Sửa cắt lỗ và chốt lời">
             <div class="mc-grid">
               <label class="a-fld"><span>Mã CK</span><select id="mc-ma"></select></label>
@@ -637,17 +634,15 @@ body { background: var(--color-bg); }
           </form>
       </div>
       <div class="dm-o" id="o-tien" hidden>
-        <p class="a-note">Tiền mặt không tự thay đổi khi bạn ghi lệnh. Mua bán xong, sửa lại số tiền ở đây.</p>
         <form class="a-entry" id="tm-form" novalidate autocomplete="off" aria-label="Sửa tiền mặt">
             <div class="mc-grid tm">
-              <label class="a-fld"><span>Tiền mặt (đ)</span><input type="text" id="tm-tien" inputmode="numeric"></label>
+              <label class="a-fld"><span>Tiền mặt (đ), tự sửa sau mỗi lệnh</span><input type="text" id="tm-tien" inputmode="numeric"></label>
               <button type="submit" class="bt-btn">Lưu</button>
             </div>
             <p class="a-entry-msg" id="tm-msg" role="status" aria-live="polite"></p>
           </form>
       </div>
       <div class="a-prows a-box dash-skeleton" data-draw="pos" data-source="vi_the vi_the_pl"></div>
-      <p class="a-note">Dữ liệu bạn nhập chỉ lưu trong trình duyệt này. Riêng mã không có sẵn trên trang thì trình duyệt phải hỏi giá và kết quả kinh doanh mã đó ở CafeF, và khi bạn bấm xem tin thì CafeF biết mã bạn xem; không gửi khối lượng hay giá vốn. Đổi máy hoặc xoá dữ liệu duyệt web là mất, nên hãy <button type="button" class="st-link" id="sl-mo">sao lưu</button>.</p>
     </section>
     <section class="a-sec" id="thi-truong" hidden>
       <div class="a-sec-hd"><h2>Nhận định thị trường</h2><span class="a-sec-meta" id="mk-luc"></span></div>
@@ -658,25 +653,14 @@ body { background: var(--color-bg); }
       <div class="a-sec-hd"><h2>Phân tích mua/bán</h2><span class="a-sec-meta" id="th-luc"></span></div>
       <div class="truot" id="th-seg" role="radiogroup" aria-label="Loại tín hiệu"></div>
       <div class="th-pv"><p class="a-note" id="th-pv"></p><button type="button" class="st-link" id="th-tatca">Xem tất cả mã</button></div>
-      <p class="a-note" id="th-tt"></p>
       <div class="th-o" id="th-o"></div>
-      <p class="a-note" id="th-con"></p>
-      <p class="a-note" id="th-gd"></p>
-      <details class="st-them"><summary>Cách tính tín hiệu</summary><ul class="a-plans">
-        <li>Đây là kết quả tính theo công thức, không phải lời khuyên mua bán. Tín hiệu mua cần đủ 7 điều kiện: VN-Index trên MA50; điểm kỹ thuật từ +1 và không tiêu cực; giá đang trong vùng hỗ trợ; lãi : rủi ro từ 1,5; ít khi giảm quá cắt lỗ trong 2 phiên; kết quả kinh doanh không yếu; thị trường chung không ở mức chưa thuận lợi.</li>
-        <li>Lãi : rủi ro đã trừ phí mua 0,15% và phí + thuế bán 0,25%. “Không mua quá” là giá cao nhất còn đạt lãi : rủi ro 1,5 và còn trong vùng hỗ trợ.</li>
-        <li>Rủi ro T+2: mua xong phải đến chiều T+2 mới bán được. Trang đếm trong khoảng 20 lượt 2 phiên gần nhất, bao nhiêu lần giá giảm sâu hơn khoảng cách tới cắt lỗ.</li>
-        <li>Mục Bán gồm các mã đã đóng cửa dưới mức cắt lỗ tham khảo trong 5 phiên gần nhất và chưa hồi lên lại, hoặc đang thủng ngay trong phiên.</li>
-        <li>Kết quả kinh doanh được chấm riêng theo tối đa 5 tiêu chí: lợi nhuận 4 quý, lợi nhuận quý gần nhất, doanh thu 4 quý, ROE và nợ (ngân hàng, chứng khoán, bảo hiểm không chấm nợ). Kinh doanh yếu thì không báo mua. Thiếu số liệu thì không chặn nhưng ghi rõ. Tín hiệu bán chỉ theo giá, không theo kinh doanh.</li>
-        <li>Bộ lọc này chưa được kiểm tra lại trên dữ liệu cũ, chưa chứng minh là có lãi.</li>
-      </ul></details>
     </section>
   </section>
 
   <!-- ========== TRA CỨU ========== -->
   <section class="a-page" id="bieu-do" role="tabpanel" aria-label="Tra cứu cổ phiếu" hidden>
     <section class="a-sec" id="tra-cuu">
-      <div class="a-sec-hd"><h2>Tra cứu cổ phiếu</h2><span class="a-sec-meta" id="tc-luc"></span></div>
+      <div class="a-sec-hd"><h2>Tra cứu cổ phiếu</h2></div>
       <form id="tc-form" class="tc-form" novalidate autocomplete="off" role="search">
         <label class="a-fld"><span>Mã CK hoặc tên công ty</span><input type="text" id="tc-o" list="tc-ds" maxlength="40" placeholder="BCM" spellcheck="false" autocapitalize="characters"></label>
         <button type="submit" class="bt-btn pri">Xem phân tích</button>
@@ -688,14 +672,12 @@ body { background: var(--color-bg); }
       <div class="tt" id="tt" hidden>
         <div class="tt-hd"><span id="tt-ten"></span><button type="button" class="bt-btn" id="tt-nut" aria-pressed="false">Xem giá trực tiếp</button></div>
         <div class="tt-kh" id="tt-kh" hidden></div>
-        <p class="a-note" id="tt-ghi"></p>
       </div>
       <div id="tc-kq" hidden></div>
       <details class="st-them" id="tc-nhom"><summary>Xem các mã có sẵn</summary><div id="tc-nhom-o"></div></details>
     </section>
     <section class="a-sec" id="phan-tich">
       <details class="a-fold"><summary>Hỏi AI về một mã</summary>
-      <p class="a-note">Câu hỏi không chứa lệnh hay tài sản của bạn.</p>
       <form class="a-entry" id="pt-form" novalidate autocomplete="off" aria-label="Hỏi AI về một mã">
         <div class="st-hoi">
           <label class="a-fld"><span>Mã</span><input type="text" id="pt-ma" list="pt-ds" maxlength="3" placeholder="HPG" spellcheck="false" autocapitalize="characters"></label>
@@ -704,7 +686,6 @@ body { background: var(--color-bg); }
         </div>
         <datalist id="pt-ds"></datalist>
         <p class="a-entry-msg" id="pt-msg" role="status" aria-live="polite"></p>
-        <p class="a-note">ChatGPT: câu hỏi được điền sẵn, bạn chỉ cần bấm gửi. AI khác: câu hỏi được chép sẵn, bạn dán vào ô chat.</p>
         <ul class="st-ai" id="ai-ds"></ul>
         <details class="st-them">
           <summary>Thêm AI khác vào danh sách</summary>
@@ -735,15 +716,14 @@ body { background: var(--color-bg); }
       <p class="a-entry-msg" id="td-msg" role="status" aria-live="polite"></p>
       <div class="td-xep" id="td-xep" role="radiogroup" aria-label="Sắp xếp"></div>
       <ul class="td-ds" id="td-ds"></ul>
-      <p class="a-note" id="td-ghi">Thêm được mọi mã trên HOSE, HNX và UPCoM. Bấm vào mã để xem biểu đồ và phân tích. Danh sách này chỉ lưu trong trình duyệt của bạn.</p>
     </section>
     <div class="td-gap">
-      <details class="a-fold" id="dinh-gia"><summary><span>Định giá và luận điểm đầu tư<span class="tom">So giá hiện tại với giá trị hợp lý</span></span></summary>
-        <div class="td-o"><p class="a-note">Chấm tròn: giá hiện tại. Vạch dọc: giá trị hợp lý. Hai đầu dải: ngưỡng giá thấp và cao của từng mã.</p>
+      <details class="a-fold" id="dinh-gia"><summary><span>Định giá và luận điểm đầu tư</span></summary>
+        <div class="td-o">
         <div class="a-panel a-ff dash-skeleton" data-draw="dg-dai" data-source="danh_muc dinh_gia"></div>
         <div class="a-cards a-thesis a-box dash-skeleton" data-draw="dinh-gia" data-source="dinh_gia danh_muc"></div></div>
       </details>
-      <details class="a-fold" id="tin-hieu-m"><summary><span>Chiến lược mô phỏng<span class="tom">Quy tắc M đang chạy thử và kết quả kiểm định 2 năm</span></span></summary>
+      <details class="a-fold" id="tin-hieu-m"><summary><span>Chiến lược mô phỏng</span></summary>
         <div class="td-o"><p class="a-note">Quy tắc M: mua thử khi giá điều chỉnh về MA20 trong xu hướng tăng (VN-Index trên MA50), giữ đến khi đóng cửa dưới MA20 hoặc chạm cắt lỗ. Đang giao dịch mô phỏng, chưa dùng tiền thật.</p>
       <div class="a-tiles a-box dash-skeleton" data-draw="m-tiles" data-source="giay_m_tong"></div>
       <h3>Chờ mua phiên tới (mô phỏng)</h3>
@@ -756,7 +736,6 @@ body { background: var(--color-bg); }
       </details>
         <h3>Kiểm định trên dữ liệu 2 năm (backtest)</h3>
         <p class="a-note dash-skeleton" data-draw="kt-ghi-chu" data-source="kiem_tra">—</p>
-        <p class="a-note">Hệ số lãi = tổng lãi lệnh thắng / tổng lỗ lệnh thua. Vạch đứt = 1, hoà vốn sau phí.</p>
         <div class="a-bars dash-skeleton" data-draw="kt-bars" data-source="kiem_tra"></div>
         <details class="a-fold" id="kiem-tra-bang">
       <summary>Bảng đầy đủ theo từng năm</summary>
@@ -802,7 +781,6 @@ body { background: var(--color-bg); }
         <tbody class="dash-skeleton" data-draw="gd-rows"></tbody>
       </table>
     </div>
-      <p class="a-note">Đang hiện <span data-draw="gd-dem" data-source="giao_dich">—</span> lệnh. Ghi nhầm thì bấm × ở đầu dòng, giá vốn và lãi/lỗ được tính lại.</p>
     </section>
     <details class="a-fold" id="sao-luu">
       <summary>Sao lưu, khôi phục, xoá dữ liệu</summary>
@@ -816,7 +794,42 @@ body { background: var(--color-bg); }
     </details>
   </section>
 
-  <p class="a-foot">Chỉ để tham khảo, không phải khuyến nghị đầu tư. Giá lấy từ CafeF và Vietcap, có thể chậm hơn bảng giá. <span id="ck-luc"></span></p>
+  <footer class="a-foot">
+    <p>Chỉ để tham khảo, không phải khuyến nghị đầu tư.</p>
+    <details class="st-them" id="luu-y"><summary>Cách tính và lưu ý</summary><div class="ly">
+      <h3>Tín hiệu mua, bán</h3>
+      <ul>
+        <li>Kết quả tính theo công thức, chưa được kiểm chứng trên dữ liệu cũ, chưa chứng minh là có lãi.</li>
+        <li>Báo mua khi đủ 7 điều kiện: VN-Index trên MA50; kỹ thuật từ +1 điểm; giá trong vùng hỗ trợ; lãi : rủi ro từ 1,5; ít rủi ro T+2; kinh doanh không yếu; thị trường chung không xấu. Thiếu số liệu kinh doanh thì không chặn nhưng ghi rõ.</li>
+        <li>Báo bán khi giá thủng mức cắt lỗ, trong phiên hoặc trong 5 phiên gần nhất mà chưa hồi lại. Không xét kinh doanh.</li>
+        <li>Lãi : rủi ro đã trừ phí mua 0,15% và phí + thuế bán 0,25%. “Không mua quá” là giá cao nhất còn đạt mức 1,5.</li>
+        <li>Rủi ro T+2: trong 20 lượt 2 phiên gần nhất, số lần giá giảm sâu hơn khoảng cách tới cắt lỗ.</li>
+        <li>Trong phiên, tín hiệu là tạm tính và có thể đổi trước giờ đóng cửa. Kiểm tra giá trần, sàn trên bảng giá công ty chứng khoán trước khi đặt lệnh.</li>
+      </ul>
+      <h3>Kinh doanh, định giá, thị trường</h3>
+      <ul>
+        <li>Kinh doanh chấm theo lợi nhuận 4 quý, lợi nhuận quý gần nhất, doanh thu, ROE và nợ. Ngân hàng, chứng khoán, bảo hiểm không chấm nợ. Lợi nhuận là phần của cổ đông công ty mẹ, quý theo năm tài chính của công ty; lãi bất thường chưa tách riêng.</li>
+        <li>P/E thấp chưa chắc là rẻ: lợi nhuận có thể đang ở đỉnh hoặc có lãi bất thường.</li>
+        <li>Thị trường chấm theo xu hướng VN-Index (tính gấp đôi), MA200, số mã trên MA50, khối ngoại và thanh khoản. Nhóm ngành tính trên các mã có sẵn của trang.</li>
+        <li>Tin và khuyến nghị trong mục Tin là của nguồn đăng, không tính vào điểm.</li>
+      </ul>
+      <h3>Biểu đồ và giá</h3>
+      <ul>
+        <li>Đường xanh: giá đóng cửa. Chấm rỗng: giá trong phiên. Dải xanh: vùng hỗ trợ. Vạch đứt: chốt lời 1 (CL1) và cắt lỗ tham khảo.</li>
+        <li>Ở mục Định giá: chấm tròn là giá hiện tại, vạch dọc là giá trị hợp lý, hai đầu dải là ngưỡng thấp và cao. Hệ số lãi = tổng lãi lệnh thắng / tổng lỗ lệnh thua.</li>
+        <li>Giá lấy từ CafeF và Vietcap, có thể chậm hơn bảng giá. Khung giá trực tiếp do FireAnt cung cấp, đơn vị nghìn đồng.</li>
+        <li>Mã UPCoM: sau giờ đóng cửa, % thay đổi so với giá đóng cửa phiên trước nên có thể khác bảng giá.</li>
+        <li id="ck-luc" hidden></li>
+      </ul>
+      <h3>Dữ liệu của bạn</h3>
+      <ul>
+        <li>Lệnh, tài sản và danh sách theo dõi chỉ lưu trong trình duyệt này. Đổi máy hoặc xoá dữ liệu duyệt web là mất, nên hãy <button type="button" class="st-link" id="sl-mo">sao lưu</button>.</li>
+        <li>Mã không có sẵn trên trang: trình duyệt hỏi giá và kết quả kinh doanh ở CafeF. Bấm xem tin thì CafeF biết mã bạn xem; mở giá trực tiếp thì FireAnt biết. Không gửi khối lượng hay giá vốn.</li>
+        <li>Câu hỏi gửi AI không chứa lệnh hay tài sản của bạn.</li>
+        <li>Trang không tự đặt lệnh. Phí và thuế được tính tự động khi ghi lệnh; tiền mặt thì bạn tự sửa. Ghi nhầm lệnh: bấm × ở tab Lịch sử.</li>
+      </ul>
+    </div></details>
+  </footer>
 </div>
 <script src="d3.min.js"></script>
 <script>
@@ -2518,31 +2531,30 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
   const dongDk = ([t, d, c]) => { const l = el('li', d > 0 ? 'dat' : d < 0 ? null : 'vua'); l.append(el('i', null, d > 0 ? '✓' : d < 0 ? '✕' : '–'), el('span', null, t), el('span', 'c', c)); l.firstChild.setAttribute('aria-label', d > 0 ? 'Tốt' : d < 0 ? 'Xấu' : 'Bình thường'); return l; };
   const tt1 = () => { try { return kho ? window.thiTruong(kho, window.chiSoMoi()) : null; } catch (e) { return null; } };
   function veTT1() {
-    const m = tt1(), o = $('thi-truong'); o.hidden = !m; if (!m) return; const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + (Math.round(Math.abs(v) * 1000) / 10).toLocaleString('vi-VN') + '%', k = JSON.stringify(m); if (o.dataset.k === k) return; o.dataset.k = k;
-    $('mk-luc').textContent = m.song ? 'tạm tính trong phiên' : 'phiên ' + dm(kho.vni.ngay);
-    $('mk-kl').replaceChildren(el('b', m.mau, 'Thị trường ' + m.nhan + '.'), txt(' VN-Index ' + m.gia.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' (' + sg(m.p) + '), 20 phiên ' + sg(m.p20) + (m.hom ? ', ' + m.hom[0] + ' mã tăng, ' + m.hom[1] + ' mã giảm' : '') + '. ' + m.cau));
+    const m = tt1(), o = $('thi-truong'); o.hidden = !m; if (!m) return; const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + (Math.round(Math.abs(v) * 1000) / 10).toLocaleString('vi-VN') + '%', T = tinHieu(), chan = m.loai === 'yeu' || !!(T && !T.tt.startsWith('Có')), k = JSON.stringify([m, chan, kho.trong]); if (o.dataset.k === k) return; o.dataset.k = k;
+    $('mk-luc').textContent = m.song && kho.trong ? 'tạm tính trong phiên' : '';
+    $('mk-kl').replaceChildren(el('b', m.mau, 'Thị trường ' + m.nhan + '.'), txt(' VN-Index ' + m.gia.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' (' + sg(m.p) + '), 20 phiên ' + sg(m.p20) + (m.hom ? ', ' + m.hom[0] + ' mã tăng, ' + m.hom[1] + ' mã giảm' : '') + '. ' + m.cau + (chan ? ' Trang chưa báo mua mã nào.' : '')));
     $('mk-dk').replaceChildren(...m.dk.map(dongDk)); const n = m.nganh.length, ds = (l) => l.map(([t, v]) => t + ' ' + sg(v)).join('; ');
-    $('mk-ng').textContent = 'Xu hướng VN-Index được tính gấp đôi khi chấm. ' + (n >= 6 ? 'Nhóm mạnh nhất 20 phiên: ' + ds(m.nganh.slice(0, 3)) + '. Yếu nhất: ' + ds(m.nganh.slice(-3).reverse()) + '. Tính trên các mã có sẵn của trang.' : '');
+    $('mk-ng').textContent = m.cauRsi + (n >= 6 ? 'Nhóm mạnh nhất 20 phiên: ' + ds(m.nganh.slice(0, 3)) + '. Yếu nhất: ' + ds(m.nganh.slice(-3).reverse()) + '.' : '');
   }
   dash.onData(veTT1);
   function theKD(x) {
     const o = el('section', 'kd-o'), k = kd(x), hd = el('h3', null, 'Kết quả kinh doanh'); o.append(hd);
     if (!k) { o.append(el('p', 'tc-canh', !kdXong || kdDang.has(x.ma) ? 'Đang lấy kết quả kinh doanh…' : 'Chưa có số liệu kinh doanh của ' + x.ma + '. Phân tích bên trên chỉ dựa vào giá.')); return o; }
     const c = el('p'); c.append(el('b', k.mau, k.loai ? 'Kinh doanh ' + k.nhan : k.nhan[0].toUpperCase() + k.nhan.slice(1)), txt(k.loai ? ', theo báo cáo tới quý ' + k.quy + '.' : ': mới có tới quý ' + k.quy + ' hoặc khuyết quý, nên trang không chấm.')); o.append(c);
-    const u = el('ul', 'pt-dk'); u.append(...k.dk.map(dongDk)); o.append(u);
-    if (k.dat) o.append(el('p', 'tc-ten', 'Sau ' + k.dat[2] + ' quý năm ' + k.dat[0] + ' đạt ' + Math.round(k.dat[1] * 100) + '% kế hoạch lợi nhuận ' + k.dat[4] + ' cả năm (' + k.dat[3].toLocaleString('vi-VN') + ' tỷ đ).'));
+    const u = el('ul', 'pt-dk'); u.append(...k.dk.map(dongDk), ...(k.dat ? [dongDk(['Kế hoạch lợi nhuận năm ' + k.dat[0], 0, Math.round(k.dat[1] * 100) + '% sau ' + k.dat[2] + ' quý'])] : [])); o.append(u);
     const t = el('table', 'kd-t'), dg = (l, th) => { const h = el('tr'); h.append(...l.map((v, i) => { const e = el(th ? 'th' : 'td', Array.isArray(v) ? (v[0] > 0 ? 'a-pos' : v[0] < 0 ? 'a-neg' : 'a-neu') : null, Array.isArray(v) ? v[1] : v); if (th) e.scope = 'col'; return e; })); return h; };
-    t.append(dg(['Quý', 'Doanh thu', 'Lợi nhuận', 'So cùng kỳ'], true), ...k.bang.map((l) => dg(l))); const d = el('details', 'st-them'); d.append(el('summary', null, 'Số từng quý (tỷ đ)'), t, el('p', 'a-note', 'Lợi nhuận sau thuế của cổ đông công ty mẹ, nguồn CafeF. Quý ghi theo năm tài chính của công ty. Lãi bất thường chưa được tách riêng.')); if (moKd) d.open = true; d.addEventListener('toggle', () => { moKd = d.open; }); o.append(d);
+    t.append(dg(['Quý', 'Doanh thu', 'Lợi nhuận', 'So cùng kỳ'], true), ...k.bang.map((l) => dg(l))); const d = el('details', 'st-them'); d.append(el('summary', null, 'Số từng quý (tỷ đ)'), t); if (moKd) d.open = true; d.addEventListener('toggle', () => { moKd = d.open; }); o.append(d);
     return o;
   }
-  let moKd = false;
+  let moKd = false, moNd = false;
   /* tin và báo cáo của công ty chứng khoán: chỉ hỏi CafeF khi người xem bấm */
   const tinM = new Map();
   function theTin(x) {
     const o = el('section', 'kd-o'), ds = tinM.get(x.ma); o.append(el('h3', null, 'Tin và báo cáo phân tích'));
-    if (!ds || ds === 'hong') { const b = el('button', 'bt-btn', 'Xem tin về ' + x.ma); b.type = 'button'; b.onclick = async () => { b.disabled = true; b.textContent = 'Đang tải…'; await layTin(x.ma); if (chon === x.ma) ve(); }; const w = el('div', 'tc-chips'); w.append(b); o.append(w, el('p', 'a-note', ds ? 'Chưa tải được tin. Thử lại sau ít phút.' : 'Lấy từ CafeF khi bạn bấm.')); return o; }
+    if (!ds || ds === 'hong') { const b = el('button', 'bt-btn', 'Xem tin về ' + x.ma); b.type = 'button'; b.onclick = async () => { b.disabled = true; b.textContent = 'Đang tải…'; await layTin(x.ma); if (chon === x.ma) ve(); }; const w = el('div', 'tc-chips'); w.append(b); o.append(w); if (ds) o.append(el('p', 'tc-canh', 'Chưa tải được tin. Thử lại sau ít phút.')); return o; }
     const danh = (t, l, trong) => { const u = el('ul', 'tin-l'); u.append(...l.map((n) => { const li = el('li'), a = el('a', null, n.t); a.href = n.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(a, el('small', null, n.g)); return li; })); o.append(el('p', 'pt-k', t), l.length ? u : el('p', 'tc-ten', trong)); };
-    danh('Báo cáo của công ty chứng khoán', ds.bc, 'Chưa có báo cáo.'); danh('Tin mới', ds.tin, 'Chưa có tin.'); o.append(el('p', 'a-note', 'Tiêu đề và khuyến nghị là của nguồn đăng, không phải của trang này và không tính vào điểm.')); return o;
+    danh('Báo cáo của công ty chứng khoán', ds.bc, 'Chưa có báo cáo.'); danh('Tin mới', ds.tin, 'Chưa có tin.'); return o;
   }
   async function layTin(ma) {
     const ngay = (d) => { const m = /\/Date\((\d+)\)\//.exec(d || ''); return m ? new Date(+m[1] + 252e5).toISOString().slice(0, 10) : ''; }, nd = (d) => (d ? d.slice(8) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''), sach = (l, goc, them) => ((l && l.Data) || []).filter((n) => n && typeof n.Title === 'string' && n.Title.trim() && /^\/[^/\\]/.test(n.LinkDetail || '')).map((n) => ({ t: n.Title.trim().slice(0, 220), u: goc + n.LinkDetail.split('?')[0], g: [nd(ngay(n.DeployDate || n.DateDeploy)), them(n)].filter(Boolean).join(' · ') })).slice(0, 5);
@@ -2551,7 +2563,6 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
   const la30 = (x) => (kho.vn30 || []).includes(x.ma);
   const chip = (x) => { const b = el('button', null, x.ma); b.type = 'button'; b.title = x.gon; b.onclick = () => { o.value = x.ma; xem(x.ma, true); }; return b; };
   function dungNhom() {
-    $('tc-luc').textContent = kho.ma.length + ' mã · giá lúc ' + kho.cap_nhat.slice(11) + ' ngày ' + dm(kho.cap_nhat.slice(0, 10));
     $('tc-ds').replaceChildren(...kho.ma.map((x) => { const p = el('option', null, x.gon); p.value = x.ma; return p; }));
     $('tc-nhom').querySelector('summary').textContent = 'Xem ' + kho.ma.length + ' mã có sẵn theo nhóm';
     const g = new Map([['VN30 (30 mã lớn trên HOSE)', kho.ma.filter(la30)]]); kho.ma.forEach((x) => g.set(x.nhom, (g.get(x.nhom) || []).concat(x)));
@@ -2577,7 +2588,6 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
   function veTT() {
     const o = $('tt'), kh = $('tt-kh'); o.hidden = !chon || kq.hidden; $('tt-nut').textContent = ttMo ? 'Tắt' : 'Xem giá trực tiếp'; $('tt-nut').setAttribute('aria-pressed', ttMo ? 'true' : 'false');
     const ma = ttMo && !o.hidden && !$('bieu-do').hidden ? chon : ''; kh.hidden = !ma; $('tt-ten').textContent = 'Giá trực tiếp ' + (chon || '');
-    $('tt-ghi').textContent = ttMo ? 'Khung giá do FireAnt cung cấp, đơn vị nghìn đồng, tự nhảy trong phiên. Phân tích bên dưới tính theo giá trang tự lấy, có thể chậm hơn khung này.' : 'Khung giá của FireAnt, tự nhảy trong phiên. Khi mở, FireAnt biết bạn xem mã nào, không thấy danh mục của bạn.';
     if (kh.dataset.ma === ma) return; kh.dataset.ma = ma; if (!ma) { kh.replaceChildren(); return; }
     const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-scripts allow-same-origin'); f.referrerPolicy = 'no-referrer'; f.title = 'Giá trực tiếp ' + ma + ' từ FireAnt';
     f.src = 'https://www.fireant.vn/Widgets/Quote?' + new URLSearchParams({ container_id: 'tt', symbols: ma, locale: 'vi', price_line_color: '#1668e3', grid_color: '#dddddd', label_color: '#777777', height: '170px' }); kh.replaceChildren(f);
@@ -2595,22 +2605,21 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     { const td = el('button', 'bt-btn td-sao'); td.type = 'button'; const ghi = () => { const c = dsTd().includes(x.ma); td.textContent = c ? '★ Đang theo dõi' : '☆ Theo dõi'; td.setAttribute('aria-pressed', c ? 'true' : 'false'); }; ghi(); td.onclick = async () => { await window.tdDoi(x.ma); ghi(); }; dau.append(td); }
     main.append(id, px); dau.prepend(main); the.append(dau, el('p', 'tc-ten', x.ten + ' · ' + x.san + (la30(x) ? ' · VN30' : '') + ' · ' + (x.them ? 'số liệu CafeF, tính trên máy bạn' : x.nhom)));
     if (x.chu) the.append(el('p', 'tc-ten', x.chu));
-    if (x.san === 'UPCoM') the.append(el('p', 'tc-ten', 'Trong phiên, % thay đổi so với giá tham chiếu. Sau giờ đóng cửa, trang so với giá đóng cửa phiên trước nên có thể khác bảng giá UPCoM.'));
-    if (x.gt20 < 2) the.append(el('p', 'tc-canh a-warn', 'Thanh khoản thấp: giá trị giao dịch trung bình ' + df.format(x.gt20) + ' tỷ đ/phiên. Có thể khó bán khi cần, và các mốc giá dưới đây kém tin cậy.'));
+    if (x.gt20 < 2) the.append(el('p', 'tc-canh a-warn', 'Thanh khoản thấp (' + df.format(x.gt20) + ' tỷ đ/phiên): có thể khó bán, các mốc giá kém tin cậy.'));
     the.append(thePhanTich(x, gia, giu), theKD(x));
     const khu = el('div', 'a-seg'); khu.setAttribute('role', 'radiogroup'); khu.setAttribute('aria-label', 'Khung thời gian'); seg(khu, KH.map((k) => [k[0], k[0]]), kh, (v) => { kh = v; ve(); const f = kq.querySelector('[aria-checked=true]'); if (f) f.focus(); });
-    const ct = el('div', 'a-chart'), wrap = el('div'); wrap.append(khu, ct, el('p', 'a-cap', 'Đường: giá đóng cửa. Chấm rỗng: giá trong phiên. Dải xanh: vùng hỗ trợ. Vạch đứt: chốt lời 1 (CL1) và cắt lỗ tham khảo.')); the.append(wrap);
+    const ct = el('div', 'a-chart'), wrap = el('div'); wrap.append(khu, ct); the.append(wrap);
     const hai = el('div', 'tc-hai'), a = el('div'), b = el('div');
-    const ul = el('ul', 'tc-y'); ul.append(...yChinh(x, gia).map((t) => el('li', null, t))); a.append(el('h3', null, 'Nhận định kỹ thuật'), ul);
+    const ul = el('ul', 'tc-y'); ul.append(...yChinh(x, gia).map((t) => el('li', null, t))); const nd = el('details', 'st-them'); nd.append(el('summary', null, 'Nhận định kỹ thuật chi tiết'), ul); if (moNd) nd.open = true; nd.addEventListener('toggle', () => { moNd = nd.open; });
     const ol = el('ol', 'a-ladder'), lv = [['Đỉnh 52 tuần', Math.max(x.cao, gia), 'var(--cds-chart-muted)'], ['Chốt lời 2', x.muc_tieu_2, 'var(--color-ok)', 'a-pos'], ['Chốt lời 1', T, 'var(--color-ok)', 'a-pos'], ['Hỗ trợ (cận trên)', zone[1], dash.colors[1]], ['Hỗ trợ (cận dưới)', zone[0], dash.colors[1]], ['Cắt lỗ tham khảo', S, 'var(--color-bad)', 'a-neg'], ['Đáy 52 tuần', Math.min(x.thap, gia), 'var(--cds-chart-muted)'], ['Giá hiện tại', gia, dash.colors[0], '', 1]];
     ol.append(...lv.sort((m, n) => n[1] - m[1]).map(([k, v, c, cls, now]) => { const li = el('li', now ? 'now' : null), sw = el('span', 'sw'); sw.style.background = c; li.append(sw, el('span', 'k', k), el('span', 'v a-num ' + (cls || ''), fmt(v)), el('span', 'd a-num', now ? 'hiện tại' : pct(v / gia - 1))); return li; }));
-    b.append(el('h3', null, 'Các mốc giá'), ol); hai.append(a, b); the.append(hai);
+    b.append(el('h3', null, 'Các mốc giá'), ol); a.append(nd); hai.append(b, a); the.append(hai);
     const dgD = dash.data('danh_muc'), dg = dgD.status === 'ok' ? dgD.data.find((r) => r.ma === x.ma) : null;
     const dgp = el('div'), D = kd(x), s1 = (v) => (Math.round(v * 10) / 10).toLocaleString('vi-VN'), cd = []; dgp.append(el('h3', null, 'Định giá'));
-    if (D && (D.pe != null || D.pb != null || D.lo)) cd.push((D.pe != null ? 'P/E ' + s1(D.pe) + ' lần' + (D.giua != null ? ', ' + D.dg + (D.dg === 'ngang' ? ' với' : '') + ' mức giữa ' + s1(D.giua) + ' của ' + D.nam + ' năm trước' : '') : D.lo ? 'Công ty đang lỗ nên không tính P/E' : 'Chưa có P/E') + (D.pb != null ? '; P/B ' + s1(D.pb) + ' lần' : '') + '.' + (D.dg === 'thấp hơn' ? ' P/E thấp chưa chắc là rẻ: lợi nhuận có thể đang ở đỉnh hoặc có lãi bất thường.' : D.dg === 'cao hơn' ? ' Giá đang kỳ vọng nhiều vào tăng trưởng, hoặc lợi nhuận đang giảm.' : ''));
+    if (D && (D.pe != null || D.pb != null || D.lo)) cd.push((D.pe != null ? 'P/E ' + s1(D.pe) + ' lần' + (D.giua != null ? ', ' + D.dg + (D.dg === 'ngang' ? ' với' : '') + ' mức giữa ' + s1(D.giua) + ' của ' + D.nam + ' năm trước' : '') : D.lo ? 'Công ty đang lỗ nên không tính P/E' : 'Chưa có P/E') + (D.pb != null ? '; P/B ' + s1(D.pb) + ' lần' : '') + '.');
     if (dg && dg.gia_tri_hop_ly) cd.push('Giá trị hợp lý đã tính: ' + fmt(dg.gia_tri_hop_ly) + ' đ (' + pct(dg.gia_tri_hop_ly / gia - 1) + ' so với giá hiện tại). Xem thêm ở tab Theo dõi.');
     dgp.append(...(cd.length ? cd : ['Chưa đủ số liệu để định giá.']).map((c) => el('p', 'tc-canh', c)));
-    the.append(dgp, theTin(x), el('p', 'a-note', 'Các mức giá tính từ phiên ' + dm(x.ngay) + ' bằng công thức cố định. Chỉ để tham khảo, không phải khuyến nghị đầu tư.'));
+    the.append(dgp, theTin(x));
     const nut = el('div', 'tc-chips'); nut.append(nutGpt(x.ma)); the.append(nut);
     kq.replaceChildren(the); kq.hidden = false; ctB = ct; veTT();
     veGia(ct, { ma: x.ma, rows: rows.slice(-KH.find((q) => q[0] === kh)[1]), last, g, zone, gia, lv: [...(giu ? [{ v: giu.gia_von, c: 'var(--vn-ref)', line: true, s: 'Vốn' }] : []), { v: T, c: 'var(--color-ok)', line: true, s: 'CL1' }, { v: S, c: 'var(--color-bad)', line: true, s: 'Cắt lỗ' }] });
@@ -2711,13 +2720,13 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     const t = tinHieu(), v = t && t.m.get(x.ma); if (!v) return null;
     if (v.dc) return { nhan: 'Tạm không đánh giá.', mau: 'a-warn', cau: 'Hôm nay giá tham chiếu được điều chỉnh, các mức giá cũ không còn đúng. Trang tính lại sau giờ đóng cửa.' };
     const D = kd(x), K = D && D.loai;
-    const them = K === 'tot' ? ' Kết quả kinh doanh tốt.' : K ? '' : ' Chưa đủ số liệu kinh doanh để xét, nên tự kiểm tra thêm.';
+    const them = K ? '' : ' Thiếu số liệu kinh doanh, nên tự kiểm tra thêm.';
     if (v.loai === 'dat') return { nhan: 'Có thể mua.', mau: 'a-pos', cau: keHoach(v.gd) + them };
     if (v.loai === 'cho') return { nhan: 'Chờ giá về.', mau: 'a-warn', cau: keHoach(v.gd, true) + them };
-    if (v.loai === 'thung') return { nhan: 'Không mua.', mau: 'a-neg', cau: 'Giá đã thủng mức cắt lỗ tham khảo ' + fmt(mucThung(x)) + ' và chưa hồi lên lại.' };
-    const dk = dieuKien(x) || [], thieu = dk.filter((d) => d[1] === false).length, dau = 'Còn thiếu ' + thieu + ' trong ' + dk.length + ' điều kiện.';
-    if (K === 'yeu') return { nhan: 'Chưa nên mua.', mau: 'a-neu', cau: 'Kết quả kinh doanh yếu nên trang không báo mua mã này' + (thieu > 1 ? ', và còn thiếu ' + (thieu - 1) + ' điều kiện khác.' : ', dù kỹ thuật đã đạt.') };
-    return { nhan: 'Chưa nên mua.', mau: 'a-neu', cau: dau + (v.gd.mua > v.gd.cat_lo ? ' Khi đủ điều kiện: mua quanh ' + fmt(v.gd.mua) + ', cắt lỗ ' + fmt(v.gd.cat_lo) + ', chốt lời ' + fmt(v.gd.chot) + '.' : '') + (K === 'tot' ? ' Kinh doanh tốt, đáng theo dõi.' : '') };
+    if (v.loai === 'thung') return { nhan: 'Không mua.', mau: 'a-neg', cau: 'Giá đã thủng mức cắt lỗ tham khảo ' + fmt(mucThung(x)) + ' và chưa hồi lên lại.', ngan: 'Đã thủng cắt lỗ ' + fmt(mucThung(x)) + '.' };
+    const dk = dieuKien(x) || [], thieu = dk.filter((d) => d[1] === false).length, dau = 'Còn thiếu ' + thieu + ' trong ' + dk.length + ' điều kiện.', dat = 'Đạt ' + dk.filter((d) => d[1]).length + '/' + dk.length + ' điều kiện' ;
+    if (K === 'yeu') return { nhan: 'Chưa nên mua.', mau: 'a-neu', cau: 'Kết quả kinh doanh yếu nên trang không báo mua mã này' + (thieu > 1 ? ', và còn thiếu ' + (thieu - 1) + ' điều kiện khác.' : ', dù kỹ thuật đã đạt.'), ngan: dat + ', kinh doanh yếu.' };
+    return { nhan: 'Chưa nên mua.', mau: 'a-neu', cau: dau + (v.gd.mua > v.gd.cat_lo ? ' Khi đủ điều kiện: mua quanh ' + fmt(v.gd.mua) + ', cắt lỗ ' + fmt(v.gd.cat_lo) + ', chốt lời ' + fmt(v.gd.chot) + '.' : ''), ngan: dat + '.' };
   }
   function klGiu(x, gia, p) {
     const t = tinHieu(), v = t && t.m.get(x.ma); if (!v || gia == null) return null;
@@ -2758,10 +2767,7 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     const nhom = Object.fromEntries(NH.map(([l]) => [l, xet.filter((x) => t.m.get(x.ma).loai === l).sort((a, b) => giu.includes(b.ma) - giu.includes(a.ma) || t.m.get(b.ma).moi - t.m.get(a.ma).moi || b.gt20 - a.gt20)]));
     const i = NH.findIndex((n) => n[0] === thChon); $('th-seg').style.setProperty('--i', i);
     [...$('th-seg').children].forEach((b, j) => { b.textContent = NH[j][1] + ' ' + nhom[NH[j][0]].length; b.setAttribute('aria-checked', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; });
-    $('th-luc').textContent = 'giá lúc ' + kho.cap_nhat.slice(11) + ' ngày ' + dm(kho.cap_nhat.slice(0, 10));
-    $('th-gd').textContent = kho.trong ? 'Tạm tính trong phiên, tín hiệu có thể đổi trước giờ đóng cửa. ' + (kho.nguon ? 'Giá lấy từ CafeF khoảng 10 giây một lần. ' : 'Giá trễ vài phút. ') + 'Hãy so với bảng giá công ty chứng khoán trước khi đặt lệnh.' : 'Tính theo giá đóng cửa. Giá đặt lệnh dùng tham khảo cho phiên tới; kiểm tra giá trần, sàn trước khi đặt.';
-    $('th-tt').textContent = t.tt.startsWith('Có') && t.M && t.M.loai === 'yeu' ? 'Thị trường chung đang chưa thuận lợi, nên trang chưa cho tín hiệu mua mã nào.' : t.tt.startsWith('Có') ? 'VN-Index trên MA50, thuận lợi cho chiều mua. Mã kinh doanh yếu không được báo mua.' : t.tt ? 'VN-Index đang dưới MA50 (giá trung bình 50 phiên), nên trang chưa cho tín hiệu mua mã nào. Khi thị trường yếu, mua dễ bị cắt lỗ.' : 'Chưa có số VN-Index so với MA50 nên chưa mã nào được tính là đạt.';
-    $('th-tt').hidden = thChon === 'thung';
+    $('th-luc').textContent = kho.trong ? 'tạm tính trong phiên' : '';
     $('th-o').replaceChildren(...NH.map(([loai, , ten, mau]) => {
       const ds = nhom[loai], d = el('div', 'th-d'), hd = el('div', 'th-hd'), c = el('div', 'th-list'); d.hidden = loai !== thChon;
       hd.append(el('b', null, ten + ': ' + ds.length + ' mã')); d.append(hd);
@@ -2770,14 +2776,12 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
       if (ds.length > hien.length) { const b = el('button', 'th-them', 'Xem thêm ' + (ds.length - hien.length) + ' mã'); b.type = 'button'; b.onclick = () => { moHet = { ...moHet, [loai]: 1 }; veTin(); }; c.append(b); }
       if (loai === 'dat' && !ds.length) {
         const gan = xet.map((x) => [x, dieuKien(x)]).filter(([x, k]) => k && k[5][1] !== false && t.m.get(x.ma).loai === 'chua' && (!tatCa || (k[1][1] && x.gt20 >= 5)) && t.m.get(x.ma).gd.mua > x.cat_lo_vung_mua).map(([x, k]) => [x, k.filter((q) => q[1] === false)]).sort((a, b) => a[1].length - b[1].length || b[0].diem_tin_hieu - a[0].diem_tin_hieu || b[0].gt20 - a[0].gt20).slice(0, 5);
-        if (gan.length) { c.append(el('h3', null, 'Gần đủ điều kiện nhất'), ...gan.map(([x, th]) => { const q = t.m.get(x.ma).gd; return dongTin(x, t, giu, 'Chưa đủ điều kiện' + (th.some((k) => !/^(VN|Thị trường)/.test(k[0])) ? ', còn vướng: ' + th.filter((k) => !/^(VN|Thị trường)/.test(k[0])).map((k) => k[0].toLowerCase() + ' (' + k[2] + ')').join('; ') : ' do thị trường chung') + '. Khi đủ: mua quanh ' + fmt(q.mua) + ', cắt lỗ ' + fmt(q.cat_lo) + ', chốt lời ' + fmt(q.chot) + '.'); })); }
+        if (gan.length) { c.append(el('h3', null, 'Gần đủ điều kiện nhất'), ...gan.map(([x, th]) => { const q = t.m.get(x.ma).gd; return dongTin(x, t, giu, 'Đạt ' + dieuKien(x).filter((d) => d[1]).length + '/7. Vùng mua quanh ' + fmt(q.mua) + '.'); })); }
       }
       if (c.childNodes.length) d.append(c); return d;
     }));
-    const con = xet.filter((x) => t.m.get(x.ma).loai === 'chua').length;
-    $('th-pv').textContent = tatCa ? 'Đang xem tất cả ' + kho.ma.length + ' mã.' : xet.length ? 'Chỉ gồm ' + xet.length + ' mã bạn theo dõi và đang giữ. Thêm, bớt ở tab Theo dõi.' : 'Bạn chưa theo dõi mã nào. Thêm mã ở tab Theo dõi để nhận tín hiệu.';
+    $('th-pv').textContent = tatCa ? 'Tất cả ' + kho.ma.length + ' mã' : xet.length ? xet.length + ' mã quan tâm' : 'Bạn chưa theo dõi mã nào.';
     $('th-tatca').textContent = tatCa ? 'Chỉ xem mã quan tâm' : 'Xem tất cả ' + kho.ma.length + ' mã';
-    $('th-con').textContent = con ? con + ' mã còn lại chưa có tín hiệu. Tìm mã ở tab Tra cứu để xem phân tích riêng.' : '';
   }
   /* ---------- Danh mục theo dõi: mỗi người xem tự thêm, bớt, xếp thứ tự ---------- */
   let suaTd = false, xepTd = 'toi', nhoXoa = null;
@@ -2810,7 +2814,7 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
       if (o.x) {
         const m = mauGia(o.ma, o.gia, o.p), sp = el('span', 'td-s'), g = el('span', 'td-g'), k = klMua(o.x); sp.append(spark([...o.x.c.slice(-19), o.gia]));
         g.append(nhay(el('span', 'a-num ' + m, fmt(o.gia)), 'td' + o.ma, o.gia), el('span', 'the-p ' + m, pct(o.p))); b.append(sp, g);
-        if (k && !suaTd) { const q = el('span', 'td-k'); q.append(el('b', k.mau, k.nhan), txt(' ' + k.cau)); b.append(q); }
+        if (k && !suaTd) { const q = el('span', 'td-k'); q.append(el('b', k.mau, k.nhan), txt(' ' + (k.ngan || k.cau))); b.append(q); }
         b.onclick = () => window.tcMo(o.ma); b.setAttribute('aria-label', o.ma + ', giá ' + fmt(o.gia) + ', ' + pct(o.p) + '. Xem phân tích');
       }
       li.append(b);
@@ -2858,7 +2862,7 @@ const grp0 = () => { const t = String(dash.capNhat() || ''); return /^\d{4}-\d\d
 dash.onData(() => {
   const o = document.getElementById('ck-cu'), g = dash.data('gia_moi'), n = g.status === 'ok' ? g.data.reduce((m, r) => (r.ngay > m ? r.ngay : m), '') : '';
   const cu = n ? Math.round((Date.parse(todayStr()) - Date.parse(n)) / 864e5) : 0;
-  const l = grp0(); document.getElementById('ck-luc').textContent = l ? 'Số liệu đưa lên lúc ' + l + '.' : '';
+  const l = grp0(); document.getElementById('ck-luc').textContent = l ? 'Số liệu đưa lên lúc ' + l + '.' : ''; document.getElementById('ck-luc').hidden = !l;
   o.hidden = cu <= 4; o.textContent = cu > 4 ? `Số liệu đã cũ ${cu} ngày (phiên ${dm(n)}). Xem giá trên ứng dụng chứng khoán trước khi mua bán.` : '';
 });
 btStart();
