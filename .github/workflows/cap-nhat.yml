@@ -4,6 +4,12 @@ on:
     - cron: '12 9 * * 1-5'   # 16:12 giờ Việt Nam, thứ Hai đến thứ Sáu
     - cron: '12 14 * * 1-5'  # 21:12, khi số liệu khối ngoại đã đầy đủ hơn
   workflow_dispatch:
+    inputs:
+      che_do:
+        description: 'day-du: tính lại toàn bộ; phien: chỉ lấy giá trong phiên'
+        type: choice
+        options: [day-du, phien]
+        default: day-du
   push:
     branches: [main]
 permissions:
@@ -13,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   so-lieu:
-    if: github.event_name != 'push'
+    if: github.event_name != 'push' && inputs.che_do != 'phien'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -52,7 +58,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {ref: main}
-      - uses: actions/upload-pages-artifact@v3
+      - id: gia
+        name: Lấy giá trong phiên (ngoài giờ hoặc lỗi thì bỏ qua)
+        run: python3 cong-cu/lay_gia.py web
+      # chế độ phiên mà không lấy được giá thì giữ nguyên trang đang chạy
+      - if: inputs.che_do != 'phien' || steps.gia.outputs.co
+        uses: actions/upload-pages-artifact@v3
         with: {path: web}
-      - id: d
+      - if: inputs.che_do != 'phien' || steps.gia.outputs.co
+        id: d
         uses: actions/deploy-pages@v4
