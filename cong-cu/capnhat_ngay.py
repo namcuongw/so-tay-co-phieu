@@ -55,8 +55,11 @@ def mot(nh,t,vni):
     for k in 'gia pct_1d pct_5d pct_20d rs20_vs_vni ma20 ma50 ma200 rsi14 atr_pct kl_vs_tb20 khoi_ngoai_5p_ty nhan_dinh diem_tin_hieu xu_huong ho_tro_1 khang_cu_1 vung_mua_tu vung_mua_den muc_tieu_1 muc_tieu_2 cat_lo_vung_mua'.split(): o[k]=j(d[k])
     o['gt20']=round(float((p['close']*p['volume']).tail(20).mean()/1e9),2)
     if C_MA.get(t,{}).get('chu'): o['chu']=C_MA[t]['chu']
-    # mức cắt lỗ tham khảo của phiên liền trước: để biết phiên này có thủng không (mức hôm nay đã tính lại theo giá hôm nay)
-    q0=N.indicators(p.iloc[:-1]); z=q0.iloc[-1]; ht=N.levels(q0,atr=z['atr'])[0]; o['cl0']=N.tick((ht[0] if ht else float(z['low']))-float(z['atr']))
+    # cl0 = mức cắt lỗ tham khảo để biết đã thủng chưa. Mức hôm nay tính lại theo giá hôm nay nên không dùng được.
+    # Đã thủng trong 5 phiên gần nhất mà chưa đóng cửa trên mức đó thì giữ nguyên mức đã thủng; còn lại lấy mức của phiên liền trước.
+    for n in range(5,0,-1):
+        q0=N.indicators(p.iloc[:-n]); z=q0.iloc[-1]; ht=N.levels(q0,atr=z['atr'])[0]; o['cl0']=N.tick((ht[0] if ht else float(z['low']))-float(z['atr']))
+        if (p['close'].iloc[-n:]<=o['cl0']).all(): break
     if t in HN: o['moi']=[int(HN[t][0]),round(HN[t][0]/float(p['close'].iloc[-1])-1,4)]
     return o
 def main():

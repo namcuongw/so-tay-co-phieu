@@ -659,6 +659,7 @@ body { background: var(--color-bg); }
         <li>Đây là kết quả tính theo công thức, không phải lời khuyên mua bán. Tín hiệu mua cần đủ 5 điều kiện: VN-Index trên MA50; điểm kỹ thuật từ +1 và không tiêu cực; giá đang trong vùng hỗ trợ; lãi : rủi ro từ 1,5; ít khi giảm quá cắt lỗ trong 2 phiên.</li>
         <li>Lãi : rủi ro đã trừ phí mua 0,15% và phí + thuế bán 0,25%. “Không mua quá” là giá cao nhất còn đạt lãi : rủi ro 1,5 và còn trong vùng hỗ trợ.</li>
         <li>Rủi ro T+2: mua xong phải đến chiều T+2 mới bán được. Trang đếm trong khoảng 20 lượt 2 phiên gần nhất, bao nhiêu lần giá giảm sâu hơn khoảng cách tới cắt lỗ.</li>
+        <li>Mục Bán gồm các mã đã đóng cửa dưới mức cắt lỗ tham khảo trong 5 phiên gần nhất và chưa hồi lên lại, hoặc đang thủng ngay trong phiên.</li>
         <li>Bộ lọc này chưa được kiểm tra lại trên dữ liệu cũ, chưa chứng minh là có lãi.</li>
       </ul></details>
     </section>
@@ -2534,12 +2535,13 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
       ['Ít rủi ro T+2', k.t2_n >= 10 && k.t2_k / k.t2_n <= GY.T2, k.t2_k + '/' + k.t2_n + ' lần giảm sâu']];
   }
   const keHoach = (gd, cho) => (cho ? 'Chờ mua ' : 'Đặt mua ') + fmt(gd.mua) + (!cho && gd.tran > gd.mua ? ', không mua quá ' + fmt(gd.tran) : '') + '. Cắt lỗ ' + fmt(gd.cat_lo) + ', chốt lời ' + fmt(gd.chot) + '.' + (cho && gd.san && gd.mua < gd.san ? ' Hôm nay chưa đặt được vì dưới giá sàn ' + fmt(gd.san) + '.' : '');
+  const mucThung = (x) => Math.max(x.cl0 != null && x.gia <= x.cl0 ? x.cl0 : 0, x.cat_lo_vung_mua);
   function klMua(x) {
     const t = tinHieu(), v = t && t.m.get(x.ma); if (!v) return null;
     if (v.dc) return { nhan: 'Tạm không đánh giá.', mau: 'a-warn', cau: 'Hôm nay giá tham chiếu được điều chỉnh, các mức giá cũ không còn đúng. Trang tính lại sau giờ đóng cửa.' };
     if (v.loai === 'dat') return { nhan: 'Có thể mua.', mau: 'a-pos', cau: keHoach(v.gd) };
     if (v.loai === 'cho') return { nhan: 'Chờ giá về.', mau: 'a-warn', cau: keHoach(v.gd, true) };
-    if (v.loai === 'thung') return { nhan: 'Không mua.', mau: 'a-neg', cau: 'Giá đã thủng mức cắt lỗ tham khảo, chưa có dấu hiệu hồi lại.' };
+    if (v.loai === 'thung') return { nhan: 'Không mua.', mau: 'a-neg', cau: 'Giá đã thủng mức cắt lỗ tham khảo ' + fmt(mucThung(x)) + ' và chưa hồi lên lại.' };
     const thieu = (dieuKien(x) || []).filter((d) => !d[1]).length;
     return { nhan: 'Chưa nên mua.', mau: 'a-neu', cau: 'Còn thiếu ' + thieu + ' trong 5 điều kiện.' + (v.gd.mua > v.gd.cat_lo ? ' Khi đủ điều kiện: mua quanh ' + fmt(v.gd.mua) + ', cắt lỗ ' + fmt(v.gd.cat_lo) + ', chốt lời ' + fmt(v.gd.chot) + '.' : '') };
   }
@@ -2547,7 +2549,7 @@ const slNoi = (t, c) => { document.getElementById('sao-luu').open = true; const 
     const t = tinHieu(), v = t && t.m.get(x.ma); if (!v || gia == null) return null;
     const rieng = !!(p && p.cat_lo), S = rieng ? p.cat_lo : x.cat_lo_vung_mua, T = (p && p.chot_loi_1) || x.muc_tieu_1, san = x.moi && gia <= x.san_hn ? ' Đang ở giá sàn nên có thể khó khớp.' : '';
     if (v.dc && !rieng) return { nhan: 'Tạm không đánh giá.', mau: 'a-warn', cau: 'Hôm nay giá tham chiếu được điều chỉnh.' };
-    if (gia <= S || (!rieng && v.loai === 'thung')) return { nhan: 'Bán.', mau: 'a-neg', cau: 'Giá đã thủng cắt lỗ' + (gia <= S ? ' ' + fmt(S) : ' tham khảo') + '. Giá đặt bán ' + fmt(gia) + '.' + san };
+    if (gia <= S || (!rieng && v.loai === 'thung')) return { nhan: 'Bán.', mau: 'a-neg', cau: 'Giá đã thủng cắt lỗ' + (gia <= S ? ' ' + fmt(S) : ' tham khảo ' + fmt(mucThung(x)) + ' và chưa hồi lên lại') + '. Giá đặt bán ' + fmt(gia) + '.' + san };
     if (gia >= T) return { nhan: 'Chốt lời.', mau: 'a-pos', cau: 'Giá đã tới ' + fmt(T) + '. Có thể bán một phần, giá đặt bán ' + fmt(gia) + '.' };
     if (gia <= S * 1.03) return { nhan: 'Theo dõi sát.', mau: 'a-warn', cau: 'Còn cách cắt lỗ ' + so1((1 - S / gia) * 100) + '%. Bán nếu giá xuống ' + fmt(S) + '.' + (v.loai === 'thung' ? ' Kỹ thuật đã thủng mức cắt lỗ tham khảo.' : '') };
     return { nhan: 'Giữ.', mau: 'a-pos', cau: 'Bán nếu giá xuống ' + fmt(S) + ', chốt lời khi lên ' + fmt(T) + '.' + (v.loai === 'thung' ? ' Lưu ý: kỹ thuật đã thủng mức cắt lỗ tham khảo.' : '') };
