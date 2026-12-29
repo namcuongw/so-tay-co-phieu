@@ -8,12 +8,13 @@ web = sys.argv[1]; ma = [o['ma'] for o in json.load(open(web + '/tra-cuu.json', 
 def hoi(duong, ds):
     q = urllib.request.Request(VC + '/api/price/' + duong + '/getList', json.dumps({'symbols': ds}).encode(),
                                {'Content-Type': 'application/json', 'Referer': VC + '/', 'Origin': VC, 'User-Agent': 'Mozilla/5.0'})
-    for lan in range(3):
+    for lan in range(5):  # thỉnh thoảng nguồn trả lỗi 400 trong vài chục giây rồi tự hết
         try:
             return json.load(urllib.request.urlopen(q, timeout=20))
-        except (OSError, ValueError):
-            if lan == 2: raise
-            time.sleep(5)
+        except (OSError, ValueError) as e:
+            print('lần', lan + 1, duong, e, (e.read(200) if hasattr(e, 'read') else b'').decode('utf8', 'replace'))
+            if lan == 4: raise
+            time.sleep(4 * (lan + 1))
 
 
 def chi_so(ngay):
@@ -47,5 +48,15 @@ def main():
     if os.environ.get('GITHUB_OUTPUT'): open(os.environ['GITHUB_OUTPUT'], 'a').write('co=1\n')
 
 
+def giu_gia_cu():
+    """Lấy hụt thì chép lại phien.json đang có trên trang, để lần đưa lên này không làm mất giá trong phiên."""
+    try:
+        s = urllib.request.urlopen('https://namcuongw.github.io/so-tay-co-phieu/phien.json?t=%d' % time.time(), timeout=15).read().decode('utf8'); j = json.loads(s)
+        if j['ngay'] == dt.datetime.now(VN).date().isoformat() and len(j['gia']) >= 60:
+            open(web + '/phien.json', 'w', encoding='utf8').write(s); print('giữ giá đang có trên trang, lúc', j['gio'])
+    except Exception as e: print('không có giá cũ để giữ:', type(e).__name__)
+
+
 try: main()
 except Exception as e: print('BỎ QUA:', type(e).__name__, str(e)[:150])
+if not os.path.exists(web + '/phien.json'): giu_gia_cu()
