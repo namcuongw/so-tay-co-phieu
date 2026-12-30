@@ -224,6 +224,8 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
   .a-kpi-s { display: none; }
   .a-page { gap: var(--cds-gap-lg); }
   .a input[type=date], .a button { min-height: 2.75rem; }
+  .a-fld input[type=date] { min-width: 0; width: 100%; }
+  @media (max-width: 22rem) { .a-fld input[type=date] { padding-inline: 8px; } }
 }
 /* Màu bảng điện: đỏ = giảm/bán, xanh = tăng/mua (v12) */
 .a { --vn-red: #d9141c; --vn-green: #009b3a; --vn-ref: #b98900; --color-bad: var(--vn-red); --color-ok: var(--vn-green); }
@@ -944,7 +946,7 @@ body { background: var(--color-bg); }
   };
   /* hỏi có giới hạn 8 giây, hụt thì thử lại hai lần */
   window.cfHoi = async (duong) => { for (let i = 0; ; i++) { const huy = new AbortController(), t = setTimeout(() => huy.abort(), 8000); try { return await goiCf(duong, huy.signal); } catch (e) { if (i === 2) throw e; await new Promise((q) => setTimeout(q, 700 * (i + 1))); } finally { clearTimeout(t); } } };
-  let hen = 0, hongCf = 0, dangCf = false;
+  let hen = 0, hongCf = 0, dangCf = false, hoiLai = false;
   const gioVN = (ms) => new Date(ms + 7 * 3600e3), phutVN = () => { const n = gioVN(Date.now()), w = n.getUTCDay(); return w >= 1 && w <= 5 ? n.getUTCHours() * 60 + n.getUTCMinutes() : 0; };
   /* bỏ ATO, nghỉ trưa và ATC (14:30–14:45): lúc đó giá chỉ là tạm tính hoặc đứng yên */
   const gioCf = () => { const m = phutVN(); return (m >= 556 && m <= 692) || (m >= 781 && m < 870) || (m >= 886 && m <= 912); };
@@ -959,7 +961,7 @@ body { background: var(--color-bg); }
     return { ngay: nay, gio: cuoi ? gioVN(cuoi).toISOString().slice(11, 16) : '', gia, nguon: 'CafeF' };
   }
   async function taiCf() {
-    clearTimeout(hen); if (dangCf) return; if (document.hidden) return; // hiện lại thì visibilitychange gọi tiếp
+    clearTimeout(hen); if (dangCf) { hoiLai = true; return; } /* có mã vừa thêm lúc đang hỏi dở: hỏi lại ngay sau lượt này */ hoiLai = false; if (document.hidden) return; // hiện lại thì visibilitychange gọi tiếp
     const ds = (window.tcMa && window.tcMa()) || [];
     if (gioCf() && ds.length) {
       dangCf = true; const huy = new AbortController(), t = setTimeout(() => huy.abort(), 8000);
@@ -968,7 +970,7 @@ body { background: var(--color-bg); }
         hongCf = 0;
         if (!phien || phien.ngay !== j.ngay || (j.gio >= phien.gio && (j.gio !== phien.gio || JSON.stringify(j.gia) !== JSON.stringify(Object.fromEntries(Object.keys(j.gia).map((m) => [m, phien.gia[m]])))))) await apGia({ ...j, gia: { ...(phien && phien.ngay === j.ngay ? phien.gia : {}), ...j.gia } });
       } catch (e) { hongCf++; }
-      clearTimeout(t); dangCf = false;
+      clearTimeout(t); dangCf = false; if (hoiLai && !hongCf) return taiCf();
     }
     hen = setTimeout(taiCf, hongCf ? Math.min(NHIP * 2 ** hongCf, 3e5) : phutVN() >= 886 ? 6e4 : NHIP + Math.random() * 1500);
   }
